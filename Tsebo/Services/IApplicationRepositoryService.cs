@@ -8,7 +8,7 @@ namespace Tsebo.Services
 
         public Task<List<UserTasks>> GetUserTasksByUsernameAsync(string username);
 
-        public Task<bool> UpdateUserTasksAsync(UserTasks userTask);
+        public Task<bool> UpdateUserTasksAsync(string username, string conceptCode, UserTasks userTask);
 
         public Task<UserTasks> CreateUserTasksAsync(UserTasks userTask);
 

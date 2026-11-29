@@ -39,9 +39,17 @@ namespace Tsebo.Services
             throw new NotImplementedException();
         }
 
-        Task<bool> IApplicationRepositoryService.UpdateUserTasksAsync(UserTasks userTask)
+        async Task<bool> IApplicationRepositoryService.UpdateUserTasksAsync(string username, string conceptCode, UserTasks userTask)
         {
-            throw new NotImplementedException();
+            var existsingTask = await dbContext.UserTasks.FindAsync(username, conceptCode);
+            if (existsingTask == null)
+            {
+                return false;
+            }
+
+            dbContext.UserTasks.Entry(existsingTask).CurrentValues.SetValues(userTask);
+            await dbContext.SaveChangesAsync();
+            return true;
         }
     }
 }
