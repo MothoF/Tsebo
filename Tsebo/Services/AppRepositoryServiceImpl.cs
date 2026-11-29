@@ -41,13 +41,13 @@ namespace Tsebo.Services
 
         async Task<bool> IApplicationRepositoryService.UpdateUserTasksAsync(string username, string conceptCode, UserTasks userTask)
         {
-            var existsingTask = await dbContext.UserTasks.FindAsync(username, conceptCode);
-            if (existsingTask == null)
+            var existingTask = await dbContext.UserTasks.FindAsync(username, conceptCode);
+            if (existingTask == null)
             {
                 return false;
             }
 
-            dbContext.UserTasks.Entry(existsingTask).CurrentValues.SetValues(userTask);
+            dbContext.UserTasks.Entry(existingTask).CurrentValues.SetValues(userTask);
             await dbContext.SaveChangesAsync();
             return true;
         }
