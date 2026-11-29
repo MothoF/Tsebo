@@ -40,15 +40,28 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public async Task UpdateUserTask_ValidUpdate_Succeed()
     {
         UserTasks task = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High");
-        UserTasks createdTask = (UserTasks) await repositoryService.CreateUserTasksAsync(task);
+        UserTasks createdTask = await repositoryService.CreateUserTasksAsync(task);
 
         Assert.NotNull(createdTask);
 
         UserTasks taskUpdate = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "Complete", "High");
 
-        bool didUpdateSucceed = await repositoryService.UpdateUserTasksAsync(taskUpdate);
+        bool didUpdateSucceed = await repositoryService.UpdateUserTasksAsync("janedoe@testing.com","HashM",taskUpdate);
 
         Assert.True(didUpdateSucceed);
+
+        Assert.Equal(taskUpdate.Username, createdTask.Username);
+        Assert.Equal(taskUpdate.ConceptCode, createdTask.ConceptCode);
+        Assert.Equal(taskUpdate.Status, createdTask.Status);
+    }
+
+    [Fact]
+    public async Task UpdateUserTask_InvalidUpdate_Fail() { 
+        UserTasks taskUpdate = new UserTasks("johndoe@testing.com", null, "DoubLnkdLst", null, new DateOnly(2026, 12, 16), "InProgress", "Low");
+
+        bool didUpdateSucceed = await repositoryService.UpdateUserTasksAsync("johndoe@testing.com", "DoubLnkdLst",taskUpdate);
+
+        Assert.False(didUpdateSucceed);
     }
 
     [Fact]
@@ -87,13 +100,9 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         var concept2 = dbContext.Concepts.Find("HashM");
 
         dbContext.Users.Remove(user1!);
-        //await dbContext.SaveChangesAsync();
         dbContext.Users.Remove(user2!);
-        //await dbContext.SaveChangesAsync();
         dbContext.Topics.Remove(topic!);
-        //await dbContext.SaveChangesAsync();
         dbContext.Concepts.Remove(concept1!);
-        //await dbContext.SaveChangesAsync();
         dbContext.Concepts.Remove(concept2!);
         await dbContext.SaveChangesAsync();
         dbContext.Dispose();
@@ -110,13 +119,9 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Concepts concept2 = new Concepts("HashM", "HashMaps", "06", null, null);
 
         dbContext.Users.Add(user1);
-        //await dbContext.SaveChangesAsync();
         dbContext.Users.Add(user2);
-        //await dbContext.SaveChangesAsync();
         dbContext.Topics.Add(topic);
-        //await dbContext.SaveChangesAsync();
         dbContext.Concepts.Add(concept1);
-        //await dbContext.SaveChangesAsync();
         dbContext.Concepts.Add(concept2);
         await dbContext.SaveChangesAsync();
     }
