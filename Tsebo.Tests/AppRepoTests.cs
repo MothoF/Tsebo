@@ -16,7 +16,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public AppRepoTests(CustomWebApplicationFactory factory)
     {
         this.factory = factory;
-        var scope = factory.Services.CreateScope();
+        var scope = this.factory.Services.CreateScope();
         this.repositoryService = scope.ServiceProvider.GetRequiredService<IApplicationRepositoryService>();
         this.dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     }
@@ -55,15 +55,15 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public async Task GetUserTask_ValidCredentials_Succeed() {
         string username = "johndoe@testing.com";
         string conceptCode = "HashM";
-        await repositoryService.CreateUserTasksAsync(
-            new UserTasks("johndoe@testing.com", null, "HashM", null, new DateOnly(2026, 12, 31), null, "Low")
+        UserTasks taskCreated = await repositoryService.CreateUserTasksAsync(
+            new UserTasks(username, null, conceptCode, null, new DateOnly(2026, 12, 31), null, "Low")
         );
 
         UserTasks task = await repositoryService.GetUserTaskByIdAsync(username, conceptCode);
         
         Assert.NotNull(task);
-        Assert.Equal(username, task.Username);
-        Assert.Equal(conceptCode, task.ConceptCode);
+        Assert.Equal(taskCreated.Username, task.Username);
+        Assert.Equal(taskCreated.ConceptCode, task.ConceptCode);
 
     }
 
