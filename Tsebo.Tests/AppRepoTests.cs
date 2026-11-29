@@ -29,6 +29,11 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         UserTasks createdTask = (UserTasks) await repositoryService.CreateUserTasksAsync(task);
 
         Assert.NotNull(createdTask);
+        Assert.Equal(task.Username, createdTask.Username);
+        Assert.Equal(task.ConceptCode, createdTask.ConceptCode);
+        Assert.Equal(task.Deadline, createdTask.Deadline);
+        Assert.Equal(task.Status, createdTask.Status);
+        Assert.Equal(task.Priority, createdTask.Priority);
     }
 
     public async Task DisposeAsync()
