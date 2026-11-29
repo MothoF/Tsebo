@@ -1,4 +1,5 @@
-﻿using Tsebo.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using Tsebo.Entities;
 using Tsebo.Repository;
 
 namespace Tsebo.Services
@@ -27,9 +28,10 @@ namespace Tsebo.Services
             throw new NotImplementedException();
         }
 
-        Task<UserTasks> IApplicationRepositoryService.GetUserTaskByIdAsync(string username, string conceptCode)
+        async Task<UserTasks> IApplicationRepositoryService.GetUserTaskByIdAsync(string username, string conceptCode)
         {
-            throw new NotImplementedException();
+            var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
+            return task;
         }
 
         Task<List<UserTasks>> IApplicationRepositoryService.GetUserTasksByUsernameAsync(string username)
