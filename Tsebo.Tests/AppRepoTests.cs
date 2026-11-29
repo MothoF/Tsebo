@@ -26,7 +26,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     {
         UserTasks task = new UserTasks("johndoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 15), "InProgress","Medium");
 
-        UserTasks createdTask = (UserTasks) await repositoryService.CreateUserTasksAsync(task);
+        UserTasks createdTask = await repositoryService.CreateUserTasksAsync(task);
 
         Assert.NotNull(createdTask);
         Assert.Equal(task.Username, createdTask.Username);
@@ -45,41 +45,25 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Assert.NotNull(createdTask);
 
         UserTasks taskUpdate = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "Complete", "High");
-        bool didUpdateSucceed = false;
 
-        try
-        {
-            didUpdateSucceed = await repositoryService.UpdateUserTasksAsync(taskUpdate);
-        }
-        catch (NotImplementedException e)
-        {
+        bool didUpdateSucceed = await repositoryService.UpdateUserTasksAsync(taskUpdate);
 
-        }
-        finally
-        {
-
-            Assert.True(didUpdateSucceed);
-        }
+        Assert.True(didUpdateSucceed);
     }
 
     [Fact]
     public async Task GetUserTask_ValidCredentials_Succeed() {
-        string username = "janedoe@testing.com";
+        string username = "johndoe@testing.com";
         string conceptCode = "HashM";
+        await repositoryService.CreateUserTasksAsync(
+            new UserTasks("johndoe@testing.com", null, "HashM", null, new DateOnly(2026, 12, 31), null, "Low")
+        );
 
-        UserTasks task = null;
-        try
-        {
-            task = repositoryService.GetUserTaskByIdAsync(username, conceptCode).Result;
-        } catch (NotImplementedException e)
-        {
-
-        } finally
-        {
-            Assert.NotNull(task);
-            Assert.Equal(username, task.Username);
-            Assert.Equal(conceptCode, task.ConceptCode);
-        }
+        UserTasks task = await repositoryService.GetUserTaskByIdAsync(username, conceptCode);
+        
+        Assert.NotNull(task);
+        Assert.Equal(username, task.Username);
+        Assert.Equal(conceptCode, task.ConceptCode);
 
     }
 
@@ -88,19 +72,10 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         string username = "mothofeela@testing.com";
         string conceptCode = "HashS";
 
-        UserTasks task = null;
-        try
-        {
-            task = repositoryService.GetUserTaskByIdAsync(username, conceptCode).Result;
-        }
-        catch (NotImplementedException e)
-        {
-
-        }
-        finally
-        {
-            Assert.Null(task);
-        }
+        UserTasks task = await repositoryService.GetUserTaskByIdAsync(username, conceptCode);
+        
+        Assert.Null(task);
+        
     }
 
     public async Task DisposeAsync()
@@ -135,7 +110,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Concepts concept2 = new Concepts("HashM", "HashMaps", "06", null, null);
 
         dbContext.Users.Add(user1);
-        await dbContext.SaveChangesAsync();
+        //await dbContext.SaveChangesAsync();
         dbContext.Users.Add(user2);
         //await dbContext.SaveChangesAsync();
         dbContext.Topics.Add(topic);
