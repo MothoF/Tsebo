@@ -66,6 +66,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public async Task GetUserTask_ValidCredentials_Succeed() {
         string username = "janedoe@testing.com";
         string conceptCode = "HashM";
+
         UserTasks task = null;
         try
         {
@@ -80,6 +81,26 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
             Assert.Equal(conceptCode, task.ConceptCode);
         }
 
+    }
+
+    [Fact]
+    public async Task GetUserTask_InvalidCredentials_Fail() {
+        string username = "mothofeela@testing.com";
+        string conceptCode = "HashS";
+
+        UserTasks task = null;
+        try
+        {
+            task = repositoryService.GetUserTaskByIdAsync(username, conceptCode).Result;
+        }
+        catch (NotImplementedException e)
+        {
+
+        }
+        finally
+        {
+            Assert.Null(task);
+        }
     }
 
     public async Task DisposeAsync()
