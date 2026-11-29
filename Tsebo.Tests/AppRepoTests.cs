@@ -62,6 +62,26 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         }
     }
 
+    [Fact]
+    public async Task GetUserTask_ValidCredentials_Succeed() {
+        string username = "janedoe@testing.com";
+        string conceptCode = "HashM";
+        UserTasks task = null;
+        try
+        {
+            task = repositoryService.GetUserTaskByIdAsync(username, conceptCode).Result;
+        } catch (NotImplementedException e)
+        {
+
+        } finally
+        {
+            Assert.NotNull(task);
+            Assert.Equal(username, task.Username);
+            Assert.Equal(conceptCode, task.ConceptCode);
+        }
+
+    }
+
     public async Task DisposeAsync()
     {
         var user1 = dbContext.Users.Find("johndoe@testing.com");
