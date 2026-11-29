@@ -36,28 +36,72 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Assert.Equal(task.Priority, createdTask.Priority);
     }
 
+    [Fact]
+    public async Task UpdateUserTask_ValidUpdate_Succeed()
+    {
+        UserTasks task = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High");
+        UserTasks createdTask = (UserTasks) await repositoryService.CreateUserTasksAsync(task);
+
+        Assert.NotNull(createdTask);
+
+        UserTasks taskUpdate = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "Complete", "High");
+        bool didUpdateSucceed = false;
+
+        try
+        {
+            didUpdateSucceed = await repositoryService.UpdateUserTasksAsync(taskUpdate);
+        }
+        catch (NotImplementedException e)
+        {
+
+        }
+        finally
+        {
+
+            Assert.True(didUpdateSucceed);
+        }
+    }
+
     public async Task DisposeAsync()
     {
-        var user = dbContext.Users.Find("johndoe@testing.com");
+        var user1 = dbContext.Users.Find("johndoe@testing.com");
+        var user2 = dbContext.Users.Find("janedoe@testing.com");
         var topic = dbContext.Topics.Find("06");
-        var concept = dbContext.Concepts.Find("ARS");
+        var concept1 = dbContext.Concepts.Find("ARS");
+        var concept2 = dbContext.Concepts.Find("HashM");
 
-        dbContext.Users.Remove(user);
-        dbContext.Topics.Remove(topic);
-        dbContext.Concepts.Remove(concept);
+        dbContext.Users.Remove(user1!);
+        //await dbContext.SaveChangesAsync();
+        dbContext.Users.Remove(user2!);
+        //await dbContext.SaveChangesAsync();
+        dbContext.Topics.Remove(topic!);
+        //await dbContext.SaveChangesAsync();
+        dbContext.Concepts.Remove(concept1!);
+        //await dbContext.SaveChangesAsync();
+        dbContext.Concepts.Remove(concept2!);
         await dbContext.SaveChangesAsync();
         dbContext.Dispose();
     }
 
     public async Task InitializeAsync()
     {
-        Users user = new Users("johndoe@testing.com", "John", "Doe", null);
-        Topics topic = new Topics("06", "Collections", null, null);
-        Concepts concept = new Concepts("ARS", "Arrays", "06", null, null);
+        Users user1 = new Users("johndoe@testing.com", "John", "Doe", null);
+        Users user2 = new Users("janedoe@testing.com", "Jane", "Doe", null);
 
-        dbContext.Users.Add(user);
+        Topics topic = new Topics("06", "Collections", null, null);
+        
+        Concepts concept1 = new Concepts("ARS", "Arrays", "06", null, null);
+        Concepts concept2 = new Concepts("HashM", "HashMaps", "06", null, null);
+
+        dbContext.Users.Add(user1);
+        await dbContext.SaveChangesAsync();
+        dbContext.Users.Add(user2);
+        //await dbContext.SaveChangesAsync();
         dbContext.Topics.Add(topic);
-        dbContext.Concepts.Add(concept);
+        //await dbContext.SaveChangesAsync();
+        dbContext.Concepts.Add(concept1);
+        //await dbContext.SaveChangesAsync();
+        dbContext.Concepts.Add(concept2);
         await dbContext.SaveChangesAsync();
     }
 }
