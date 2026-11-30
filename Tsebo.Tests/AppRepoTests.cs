@@ -26,7 +26,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     {
         UserTasks task = new UserTasks("johndoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 15), "InProgress","Medium");
 
-        UserTasks createdTask = await repositoryService.CreateUserTasksAsync(task);
+        UserTasks createdTask = await repositoryService.SaveUserTaskAsync(task);
 
         Assert.NotNull(createdTask);
         Assert.Equal(task.Username, createdTask.Username);
@@ -40,13 +40,13 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public async Task UpdateUserTask_ValidUpdate_Succeed()
     {
         UserTasks task = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High");
-        UserTasks createdTask = await repositoryService.CreateUserTasksAsync(task);
+        UserTasks createdTask = await repositoryService.SaveUserTaskAsync(task);
 
         Assert.NotNull(createdTask);
 
         UserTasks taskUpdate = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "Complete", "High");
 
-        bool didUpdateSucceed = await repositoryService.UpdateUserTasksAsync("janedoe@testing.com","HashM",taskUpdate);
+        bool didUpdateSucceed = await repositoryService.UpdateUserTaskAsync("janedoe@testing.com","HashM",taskUpdate);
 
         Assert.True(didUpdateSucceed);
 
@@ -59,7 +59,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public async Task UpdateUserTask_InvalidUpdate_Fail() { 
         UserTasks taskUpdate = new UserTasks("johndoe@testing.com", null, "DoubLnkdLst", null, new DateOnly(2026, 12, 16), "InProgress", "Low");
 
-        bool didUpdateSucceed = await repositoryService.UpdateUserTasksAsync("johndoe@testing.com", "DoubLnkdLst",taskUpdate);
+        bool didUpdateSucceed = await repositoryService.UpdateUserTaskAsync("johndoe@testing.com", "DoubLnkdLst",taskUpdate);
 
         Assert.False(didUpdateSucceed);
     }
@@ -68,11 +68,11 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     public async Task GetUserTask_ValidCredentials_Succeed() {
         string username = "johndoe@testing.com";
         string conceptCode = "HashM";
-        UserTasks taskCreated = await repositoryService.CreateUserTasksAsync(
+        UserTasks taskCreated = await repositoryService.SaveUserTaskAsync(
             new UserTasks(username, null, conceptCode, null, new DateOnly(2026, 12, 31), null, "Low")
         );
 
-        UserTasks task = await repositoryService.GetUserTaskByIdAsync(username, conceptCode);
+        UserTasks task = await repositoryService.GetUserTaskAsync(username, conceptCode);
         
         Assert.NotNull(task);
         Assert.Equal(taskCreated.Username, task.Username);
@@ -85,7 +85,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         string username = "mothofeela@testing.com";
         string conceptCode = "HashS";
 
-        UserTasks task = await repositoryService.GetUserTaskByIdAsync(username, conceptCode);
+        UserTasks task = await repositoryService.GetUserTaskAsync(username, conceptCode);
         
         Assert.Null(task);
         
@@ -93,11 +93,21 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
 
     [Fact]
     public async Task GetUserTasks_AllUserTasks_Succeed() {
-        String username = "janedoe@testing.com";
+        String usernameJane = "janedoe@testing.com";
+        String usernameJohn = "johndoe@testing.com";
+        await repositoryService.SaveUserTaskAsync(
+            new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High")
+        );
+        await repositoryService.SaveUserTaskAsync(
+            new UserTasks("janedoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 2), "InProgress", "Medium")
+        );
 
-        List<UserTasks> allUserTasks = await repositoryService.GetUserTasksByUsernameAsync(username);
+        List<UserTasks> allUserTasksJane = await repositoryService.GetAllUserTasksAsync(usernameJane);
+        List<UserTasks> allUserTasksJohn = await repositoryService.GetAllUserTasksAsync(usernameJohn);
 
-        Assert.NotEmpty(allUserTasks);
+        Assert.NotEmpty(allUserTasksJane);
+        Assert.Equal(2, allUserTasksJane.Count);
+        Assert.Empty(allUserTasksJohn);
     }
 
     public async Task DisposeAsync()
