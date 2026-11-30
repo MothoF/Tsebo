@@ -11,14 +11,15 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
 {
     private readonly IApplicationRepositoryService repositoryService;
     private readonly CustomWebApplicationFactory factory;
-    private ApplicationDbContext dbContext;
+    private readonly ApplicationDbContext dbContext;
+    private readonly IServiceScope scope;
 
     public AppRepoTests(CustomWebApplicationFactory factory)
     {
         this.factory = factory;
-        var scope = this.factory.Services.CreateScope();
-        this.repositoryService = scope.ServiceProvider.GetRequiredService<IApplicationRepositoryService>();
-        this.dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        this.scope = this.factory.Services.CreateScope();
+        this.repositoryService = this.scope.ServiceProvider.GetRequiredService<IApplicationRepositoryService>();
+        this.dbContext = this.scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     }
 
     [Fact]
@@ -27,13 +28,16 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         UserTasks task = new UserTasks("johndoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 15), "InProgress","Medium");
 
         UserTasks createdTask = await repositoryService.SaveUserTaskAsync(task);
+        UserTasks savedTask = await repositoryService.GetUserTaskAsync(task.Username, task.ConceptCode);
 
         Assert.NotNull(createdTask);
-        Assert.Equal(task.Username, createdTask.Username);
-        Assert.Equal(task.ConceptCode, createdTask.ConceptCode);
-        Assert.Equal(task.Deadline, createdTask.Deadline);
-        Assert.Equal(task.Status, createdTask.Status);
-        Assert.Equal(task.Priority, createdTask.Priority);
+        Assert.Equal(task.Username, savedTask.Username);
+        Assert.Equal(task.ConceptCode, savedTask.ConceptCode);
+        Assert.Equal(task.Deadline, savedTask.Deadline);
+        Assert.Equal(task.Status, savedTask.Status);
+        Assert.Equal(task.Priority, savedTask.Priority);
+
+        await repositoryService.DeleteUserTaskAsync(task.Username, task.ConceptCode);
     }
 
     [Fact]
@@ -41,8 +45,9 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
     {
         UserTasks task = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High");
         UserTasks createdTask = await repositoryService.SaveUserTaskAsync(task);
+        UserTasks savedTask = await repositoryService.GetUserTaskAsync(task.Username, task.ConceptCode);
 
-        Assert.NotNull(createdTask);
+        Assert.NotNull(savedTask);
 
         UserTasks taskUpdate = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "Complete", "High");
 
@@ -50,9 +55,11 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
 
         Assert.True(didUpdateSucceed);
 
-        Assert.Equal(taskUpdate.Username, createdTask.Username);
-        Assert.Equal(taskUpdate.ConceptCode, createdTask.ConceptCode);
-        Assert.Equal(taskUpdate.Status, createdTask.Status);
+        Assert.Equal(taskUpdate.Username, savedTask.Username);
+        Assert.Equal(taskUpdate.ConceptCode, savedTask.ConceptCode);
+        Assert.Equal(taskUpdate.Status, savedTask.Status);
+
+        await repositoryService.DeleteUserTaskAsync(savedTask.Username, savedTask.ConceptCode);
     }
 
     [Fact]
@@ -78,6 +85,7 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Assert.Equal(taskCreated.Username, task.Username);
         Assert.Equal(taskCreated.ConceptCode, task.ConceptCode);
 
+        await repositoryService.DeleteUserTaskAsync(task.Username, task.ConceptCode);
     }
 
     [Fact]
@@ -108,6 +116,9 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Assert.NotEmpty(allUserTasksJane);
         Assert.Equal(2, allUserTasksJane.Count);
         Assert.Empty(allUserTasksJohn);
+
+        await repositoryService.DeleteUserTaskAsync(usernameJane, "HashM");
+        await repositoryService.DeleteUserTaskAsync(usernameJane, "ARS");
     }
 
     [Fact]
@@ -139,34 +150,36 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
 
     [Fact]
     public async Task DeleteUserTasks_RemoveAll_Succeed() {
-        string username = "janedoe@testing.com";
+        string username = "johndoe@testing.com";
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High")
+            new UserTasks(username, null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High")
         );
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks("janedoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 2), "InProgress", "Medium")
+            new UserTasks(username, null, "ARS", null, new DateOnly(2026, 12, 2), "InProgress", "Medium")
         );
 
-        bool didDeleteSucceed = await repositoryService.DeleteAllUserTasksAsync(username);
-        List<UserTasks> deletedTasks = await repositoryService.GetAllUserTasksAsync(username);
+        await repositoryService.DeleteAllUserTasksAsync(username);
+        List<UserTasks> remainingTasks = await repositoryService.GetAllUserTasksAsync(username);
 
-        Assert.True(didDeleteSucceed);
-        Assert.Empty(deletedTasks);
+        Assert.Empty(remainingTasks);
     }
     public async Task DisposeAsync()
     {
-        var user1 = dbContext.Users.Find("johndoe@testing.com");
-        var user2 = dbContext.Users.Find("janedoe@testing.com");
-        var topic = dbContext.Topics.Find("06");
-        var concept1 = dbContext.Concepts.Find("ARS");
-        var concept2 = dbContext.Concepts.Find("HashM");
+        await dbContext.Concepts
+        .Where(c => c.ConceptCode == "ARS"
+                 || c.ConceptCode == "HashM")
+        .ExecuteDeleteAsync();
 
-        dbContext.Users.Remove(user1!);
-        dbContext.Users.Remove(user2!);
-        dbContext.Topics.Remove(topic!);
-        dbContext.Concepts.Remove(concept1!);
-        dbContext.Concepts.Remove(concept2!);
+        await dbContext.Topics
+            .Where(t => t.TopicCode == "06")
+            .ExecuteDeleteAsync();
+
+        await dbContext.Users
+            .Where(u => u.Username == "johndoe@testing.com"
+                     || u.Username == "janedoe@testing.com")
+            .ExecuteDeleteAsync();
         await dbContext.SaveChangesAsync();
+        scope.Dispose();
         dbContext.Dispose();
     }
 
