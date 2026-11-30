@@ -11,35 +11,36 @@ namespace Tsebo.Services
         public AppRepositoryServiceImpl(ApplicationDbContext dbContext) {
             this.dbContext = dbContext;
         }
-        async Task<UserTasks> IApplicationRepositoryService.CreateUserTasksAsync(UserTasks userTask)
+        async Task<UserTasks> IApplicationRepositoryService.SaveUserTaskAsync(UserTasks userTask)
         {
             var createdTask = dbContext.UserTasks.Add(userTask);
             await dbContext.SaveChangesAsync();
             return createdTask.Entity;
         }
 
-        Task<bool> IApplicationRepositoryService.DeleteUserTasksById(string username, string conceptCode)
+        Task<bool> IApplicationRepositoryService.DeleteUserTaskAsync(string username, string conceptCode)
         {
             throw new NotImplementedException();
         }
 
-        Task<bool> IApplicationRepositoryService.DeleteUserTasksByUsernameAsync(string username)
+        Task<bool> IApplicationRepositoryService.DeleteAllUserTasksAsync(string username)
         {
             throw new NotImplementedException();
         }
 
-        async Task<UserTasks> IApplicationRepositoryService.GetUserTaskByIdAsync(string username, string conceptCode)
+        async Task<UserTasks> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
         {
             var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
             return task;
         }
 
-        Task<List<UserTasks>> IApplicationRepositoryService.GetUserTasksByUsernameAsync(string username)
+        async Task<List<UserTasks>> IApplicationRepositoryService.GetAllUserTasksAsync(string username)
         {
-            throw new NotImplementedException();
+            var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).ToListAsync<UserTasks>();
+            return allUserTasks;
         }
 
-        async Task<bool> IApplicationRepositoryService.UpdateUserTasksAsync(string username, string conceptCode, UserTasks userTask)
+        async Task<bool> IApplicationRepositoryService.UpdateUserTaskAsync(string username, string conceptCode, UserTasks userTask)
         {
             var existingTask = await dbContext.UserTasks.FindAsync(username, conceptCode);
             if (existingTask == null)
