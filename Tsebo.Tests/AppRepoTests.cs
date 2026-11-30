@@ -124,6 +124,18 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         Assert.True(didDeleteSucceed);
         Assert.Null(deletedTask);
     }
+
+    [Fact]
+    public async Task DeleterUserTask_InvalidTask_Fail() {
+        string username = "janedoe@testing.com";
+        string conceptCode = "CircLnkdLst";
+
+        bool didDeleteSucceed = await repositoryService.DeleteUserTaskAsync(username, conceptCode);
+        UserTasks? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
+
+        Assert.False(didDeleteSucceed);
+        Assert.Null(deletedTask);
+    }
     public async Task DisposeAsync()
     {
         var user1 = dbContext.Users.Find("johndoe@testing.com");
