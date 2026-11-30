@@ -18,9 +18,17 @@ namespace Tsebo.Services
             return createdTask.Entity;
         }
 
-        Task<bool> IApplicationRepositoryService.DeleteUserTaskAsync(string username, string conceptCode)
+        async Task<bool> IApplicationRepositoryService.DeleteUserTaskAsync(string username, string conceptCode)
         {
-            throw new NotImplementedException();
+            var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
+
+            if (task == null) { 
+                return false;
+            }
+
+            dbContext.UserTasks.Remove(task);
+            await dbContext.SaveChangesAsync();
+            return true;
         }
 
         Task<bool> IApplicationRepositoryService.DeleteAllUserTasksAsync(string username)
