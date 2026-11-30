@@ -91,6 +91,15 @@ public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLi
         
     }
 
+    [Fact]
+    public async Task GetUserTasks_AllUserTasks_Succeed() {
+        String username = "janedoe@testing.com";
+
+        List<UserTasks> allUserTasks = await repositoryService.GetUserTasksByUsernameAsync(username);
+
+        Assert.NotEmpty(allUserTasks);
+    }
+
     public async Task DisposeAsync()
     {
         var user1 = dbContext.Users.Find("johndoe@testing.com");
