@@ -63,6 +63,14 @@ namespace Tsebo.Repository
                 .HasOne(mt => mt.Topic)
                 .WithMany(t => t.ModuleTopics)
                 .HasForeignKey(mt => mt.TopicCode);
+
+            modelBuilder.Entity<UserTasks>()
+                .Navigation(ut => ut.Concept)
+                .AutoInclude();
+
+            modelBuilder.Entity<Concepts>()
+                .Navigation(c => c.Topic)
+                .AutoInclude();
         }
     }
 }

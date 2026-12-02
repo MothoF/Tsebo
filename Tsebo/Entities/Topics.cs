@@ -17,6 +17,5 @@ namespace Tsebo.Entities
             ModuleTopics = moduleTopics;
         }
 
-        public Topics() { }
     }
 }
