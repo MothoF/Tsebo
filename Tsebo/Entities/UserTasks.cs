@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using Tsebo.DTOs;
 
 namespace Tsebo.Entities
 {
@@ -23,6 +24,9 @@ namespace Tsebo.Entities
             Priority = priority;
         }
 
-        public UserTasks() { }
+
+        public UserTaskResponse ToResponse() {
+            return new UserTaskResponse(this.Username, this.Concept?.ConceptName, this.Concept?.Topic?.TopicName, this.Deadline, this.Status, this.Priority);
+        }
     }
 }
