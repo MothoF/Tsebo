@@ -12,7 +12,7 @@ namespace Tsebo.Services
 
         public Task<UserTasks> SaveUserTaskAsync(UserTasks userTask);
 
-        public Task<bool> DeleteAllUserTasksAsync(string username);
+        public Task DeleteAllUserTasksAsync(string username);
 
         public Task<bool> DeleteUserTaskAsync(string username, string conceptCode);
     }
