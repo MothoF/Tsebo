@@ -23,6 +23,12 @@ namespace Tsebo.Controllers
             throw new NotImplementedException();
         }
 
+        [HttpGet]
+        public async Task<ActionResult<UserTasks>> GetTask([FromQuery] string username, [FromQuery] string conceptCode)
+        {
+            throw new NotImplementedException();
+        }
+
         [HttpPost]
         public async Task<ActionResult<UserTasks>> SaveNewTask(UserTaskRequest NewTask)
         {
@@ -31,6 +37,18 @@ namespace Tsebo.Controllers
 
         [HttpDelete("/{username : string}")]
         public async Task<IActionResult> DeleteAllTasks(string username)
+        {
+            throw new NotImplementedException();
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> DeleteTask([FromQuery] string username, [FromQuery] string conceptCode)
+        {
+            throw new NotImplementedException();
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateTask([FromQuery] string username, [FromQuery] string conceptCode, UserTaskRequest taskUpdate)
         {
             throw new NotImplementedException();
         }
