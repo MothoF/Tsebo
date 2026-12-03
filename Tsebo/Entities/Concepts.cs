@@ -19,5 +19,6 @@ namespace Tsebo.Entities
             this.UserTasks = UserTasks;
         }
 
+        public Concepts() { }
     }
 }
