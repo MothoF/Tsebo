@@ -7,7 +7,8 @@ using Tsebo.Repository;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 
-public class AppRepoTests : IClassFixture<CustomWebApplicationFactory>, IAsyncLifetime
+[Collection("ApplicationFactoryCollection")]
+public class AppRepoTests : IAsyncLifetime
 {
     private readonly IApplicationRepositoryService repositoryService;
     private readonly CustomWebApplicationFactory factory;
