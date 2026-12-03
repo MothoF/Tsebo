@@ -24,7 +24,7 @@ namespace Tsebo.Entities
             Priority = priority;
         }
 
-
+        public UserTasks() { }
         public UserTaskResponse ToResponse() {
             return new UserTaskResponse(this.Username, this.Concept?.ConceptName, this.Concept?.Topic?.TopicName, this.Deadline, this.Status, this.Priority);
         }
