@@ -30,6 +30,13 @@ namespace Tsebo.Tests
 
         public async Task DisposeAsync()
         {
+            await dbContext.UserTasks
+                .Where(ut => ut.Username == "mothofeela@testing.example"
+                          || ut.Username == "umuntunje@testing.example"
+                          || ut.Username == "janedoe@testing.com"
+                          || ut.Username == "johndoe@testing.com")
+                .ExecuteDeleteAsync();
+
             await dbContext.Concepts
             .Where(c => c.ConceptCode == "ARS"
                      || c.ConceptCode == "HashM"
@@ -54,10 +61,12 @@ namespace Tsebo.Tests
             dbContext.Dispose();
         }
 
-        [Fact]
-        public async Task GetAllTasks()
+        [Theory]
+        [InlineData("/mothofeela@testing.example")]
+        [InlineData("/umuntunje@testing.example")]
+        public async Task GetAllTasks_SingleTask_Successful(string username)
         {
-            string url = _baseUrl + "/mothofeela@testing.example";
+            string url = _baseUrl + username;
             List<UserTaskResponse> response = new List<UserTaskResponse>();
 
             try
@@ -70,6 +79,7 @@ namespace Tsebo.Tests
             {
                 Assert.NotNull(response);
                 Assert.NotEmpty(response);
+                Assert.Single(response);
             }
 
         }
@@ -78,7 +88,9 @@ namespace Tsebo.Tests
         {
             List<Users> users = [
                 new Users("mothofeela@testing.example", "Motho", "Feela", null),
-                new Users("umuntunje@testing.example", "Umuntu", "Nje", null)
+                new Users("umuntunje@testing.example", "Umuntu", "Nje", null),
+                new Users("janedoe@testing.com","Jane","Doe", null),
+                new Users("johndoe@testing.com","John","Doe", null)
             ];
 
             List<Topics> topics = [
@@ -89,15 +101,24 @@ namespace Tsebo.Tests
             List<Concepts> concepts = [
                 new Concepts("ARS", "Arrays", "06", null, null),
                 new Concepts("HashM", "HashMaps", "06", null, null),
+                new Concepts("DLL", "Doubly Linked Lists", "06", null, null),
                 new Concepts("WL", "While Loops", "04", null, null),
                 new Concepts("DWL", "Do-While Loops", "04", null, null),
                 new Concepts("FL", "For Loops", "04", null, null),
                 new Concepts("FEL", "For-Each Loops", "04", null, null)
             ];
 
+            List<UserTasks> tasks = [
+                new UserTasks("mothofeela@testing.example", null, "HashM", null, new DateOnly(2026, 12, 15), "ToBeStarted", "High"),
+                new UserTasks("umuntunje@testing.example", null, "ARS", null, new DateOnly(2027, 01, 5), "InProgress", "Low"),
+                new UserTasks("janedoe@testing.com", null, "DWL", null, new DateOnly(2026, 12, 5), "Completed", "High"),
+                new UserTasks("janedoe@testing.com", null, "DLL", null, new DateOnly(2026, 12, 10), "InProgress", "Medium")
+            ];
+
             dbContext.Users.AddRange(users);
             dbContext.Topics.AddRange(topics);
             dbContext.Concepts.AddRange(concepts);
+            dbContext.UserTasks.AddRange(tasks);
       
             await dbContext.SaveChangesAsync();
         }
