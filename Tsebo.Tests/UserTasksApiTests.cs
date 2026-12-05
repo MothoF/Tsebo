@@ -61,6 +61,8 @@ namespace Tsebo.Tests
             dbContext.Dispose();
         }
 
+
+
         [Theory]
         [InlineData("/mothofeela@testing.example")]
         [InlineData("/umuntunje@testing.example")]
@@ -83,6 +85,48 @@ namespace Tsebo.Tests
             }
 
         }
+
+        [Fact]
+        public async Task GetAllTasks_MultipleTasks_Successful()
+        {
+            string url = _baseUrl + "/janedoe@testing.com";
+            List<UserTasks> response = new List<UserTasks>();
+
+            try
+            {
+                response = await _client.GetFromJsonAsync<List<UserTasks>>(url);
+            } catch (NotImplementedException e)
+            {
+
+            } finally
+            {
+                Assert.NotNull(response);
+                Assert.NotEmpty(response);
+                Assert.Equal(2, response);
+            }
+        }
+
+        [Fact]
+        public async Task GetAllTasks_NoTasks_Successful()
+        {
+            string url = _baseUrl + "johndoe@testing.com";
+            List<UserTasks> response = new List<UserTasks>();
+
+            try
+            {
+                response = await _client.GetFromJsonAsync<List<UserTasks>>(url);
+            } catch (NotImplementedException e)
+            {
+
+            }
+            finally
+            {
+                Assert.NotNull(response);
+                Assert.Empty(response);
+            }
+        }
+
+
 
         public async Task InitializeAsync()
         {
