@@ -1,8 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using Tsebo.DTOs;
@@ -16,7 +18,7 @@ namespace Tsebo.Tests
     {
         private readonly CustomWebApplicationFactory _factory;
         private readonly HttpClient _client;
-        private readonly string _baseUrl = "http://localhost:8080/tasks";
+        //private readonly string _baseUrl = "http://localhost:8080/tasks";
         private readonly ApplicationDbContext dbContext;
         private readonly IServiceScope _scope;
 
@@ -43,7 +45,8 @@ namespace Tsebo.Tests
                      || c.ConceptCode == "FL"
                      || c.ConceptCode == "FEL"
                      || c.ConceptCode == "WL"
-                     || c.ConceptCode == "DWL")
+                     || c.ConceptCode == "DWL"
+                     || c.ConceptCode == "DLL")
             .ExecuteDeleteAsync();
 
             await dbContext.Topics
@@ -66,66 +69,56 @@ namespace Tsebo.Tests
 
 
         [Theory]
-        [InlineData("/mothofeela@testing.example")]
-        [InlineData("/umuntunje@testing.example")]
+        [InlineData("mothofeela@testing.example")]
+        [InlineData("umuntunje@testing.example")]
         public async Task GetAllTasks_SingleTask_Successful(string username)
         {
-            string url = _baseUrl + username;
-            List<UserTaskResponse> response = new List<UserTaskResponse>();
+            string url = $"/tasks/{username}";
+            List<UserTasks>? tasks = new List<UserTasks>();
 
-            try
-            {
-                response = await _client.GetFromJsonAsync<List<UserTaskResponse>>(url);
-            } catch (NotImplementedException e)
-            {
+            HttpResponseMessage response = await _client.GetAsync(url);
 
-            } finally
-            {
-                Assert.NotNull(response);
-                Assert.NotEmpty(response);
-                Assert.Single(response);
-            }
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            tasks = await response.Content.ReadFromJsonAsync<List<UserTasks>>();
+
+            Assert.NotNull(tasks);
+            Assert.NotEmpty(tasks);
+            Assert.Single(tasks);
 
         }
 
         [Fact]
         public async Task GetAllTasks_MultipleTasks_Successful()
         {
-            string url = _baseUrl + "/janedoe@testing.com";
-            List<UserTasks> response = new List<UserTasks>();
+            string url = "/tasks/janedoe@testing.com";
+            List<UserTasks>? tasks = new List<UserTasks>();
 
-            try
-            {
-                response = await _client.GetFromJsonAsync<List<UserTasks>>(url);
-            } catch (NotImplementedException e)
-            {
+            HttpResponseMessage response = await _client.GetAsync(url);
 
-            } finally
-            {
-                Assert.NotNull(response);
-                Assert.NotEmpty(response);
-                Assert.Equal(2, response.Count);
-            }
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            tasks = await response.Content.ReadFromJsonAsync<List<UserTasks>>();
+
+            Assert.NotNull(tasks);
+            Assert.NotEmpty(tasks);
+            Assert.Equal(2, tasks.Count);
         }
 
         [Fact]
         public async Task GetAllTasks_NoTasks_Successful()
         {
-            string url = _baseUrl + "johndoe@testing.com";
-            List<UserTasks> response = new List<UserTasks>();
+            string url = "/tasks/johndoe@testing.com";
+            List<UserTasks>? tasks = new List<UserTasks>();
 
-            try
-            {
-                response = await _client.GetFromJsonAsync<List<UserTasks>>(url);
-            } catch (NotImplementedException e)
-            {
+            HttpResponseMessage response = await _client.GetAsync(url);
 
-            }
-            finally
-            {
-                Assert.NotNull(response);
-                Assert.Empty(response);
-            }
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            tasks = await response.Content.ReadFromJsonAsync<List<UserTasks>>();
+
+            Assert.NotNull(tasks);
+            Assert.Empty(tasks);
         }
 
 
