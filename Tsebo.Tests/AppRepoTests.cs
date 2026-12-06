@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Tsebo.Repository;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using Tsebo.DTOs;
 
 [Collection("ApplicationFactoryCollection")]
 public class AppRepoTests : IAsyncLifetime
@@ -26,17 +27,17 @@ public class AppRepoTests : IAsyncLifetime
     [Fact]
     public async Task AddUserTask_ValidUserTask_Succeed()
     {
-        UserTasks task = new UserTasks("johndoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 15), "InProgress","Medium");
+        UserTaskRequest task = new UserTaskRequest("johndoe@testing.com", "ARS", new DateOnly(2026, 12, 15), "InProgress","Medium");
 
-        UserTasks createdTask = await repositoryService.SaveUserTaskAsync(task);
-        UserTasks savedTask = await repositoryService.GetUserTaskAsync(task.Username, task.ConceptCode);
+        UserTaskResponse createdTask = await repositoryService.SaveUserTaskAsync(task);
+        UserTaskResponse savedTask = await repositoryService.GetUserTaskAsync(task.Username, task.ConceptCode);
 
-        Assert.NotNull(createdTask);
-        Assert.Equal(task.Username, savedTask.Username);
-        Assert.Equal(task.ConceptCode, savedTask.ConceptCode);
-        Assert.Equal(task.Deadline, savedTask.Deadline);
-        Assert.Equal(task.Status, savedTask.Status);
-        Assert.Equal(task.Priority, savedTask.Priority);
+        Assert.NotNull(savedTask);
+        Assert.Equal(createdTask.Username, savedTask.Username);
+        Assert.Equal(createdTask.ConceptName, savedTask.ConceptName);
+        Assert.Equal(createdTask.Deadline, savedTask.Deadline);
+        Assert.Equal(createdTask.Status, savedTask.Status);
+        Assert.Equal(createdTask.Priority, savedTask.Priority);
 
         await repositoryService.DeleteUserTaskAsync(task.Username, task.ConceptCode);
     }
@@ -44,28 +45,30 @@ public class AppRepoTests : IAsyncLifetime
     [Fact]
     public async Task UpdateUserTask_ValidUpdate_Succeed()
     {
-        UserTasks task = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High");
-        UserTasks createdTask = await repositoryService.SaveUserTaskAsync(task);
-        UserTasks savedTask = await repositoryService.GetUserTaskAsync(task.Username, task.ConceptCode);
+        UserTaskRequest task = new UserTaskRequest("janedoe@testing.com", "HashM", new DateOnly(2026, 11, 30), "InProgress", "High");
+        UserTaskResponse createdTask = await repositoryService.SaveUserTaskAsync(task);
+        UserTaskResponse savedTask = await repositoryService.GetUserTaskAsync(task.Username, task.ConceptCode);
 
         Assert.NotNull(savedTask);
 
-        UserTasks taskUpdate = new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "Complete", "High");
+        UserTaskRequest taskUpdate = new UserTaskRequest("janedoe@testing.com", "HashM", new DateOnly(2026, 11, 30), "Complete", "High");
 
         bool didUpdateSucceed = await repositoryService.UpdateUserTaskAsync("janedoe@testing.com","HashM",taskUpdate);
+        UserTaskResponse updatedTask = await repositoryService.GetUserTaskAsync("janedoe@testing.com", "HashM");
 
         Assert.True(didUpdateSucceed);
 
-        Assert.Equal(taskUpdate.Username, savedTask.Username);
-        Assert.Equal(taskUpdate.ConceptCode, savedTask.ConceptCode);
-        Assert.Equal(taskUpdate.Status, savedTask.Status);
+        Assert.Equal(updatedTask.Username, savedTask.Username);
+        Assert.Equal(updatedTask.ConceptName, savedTask.ConceptName);
+        Assert.Equal(updatedTask.Status, savedTask.Status);
+        Assert.Equal(taskUpdate.Status, updatedTask.Status);
 
-        await repositoryService.DeleteUserTaskAsync(savedTask.Username, savedTask.ConceptCode);
+        await repositoryService.DeleteUserTaskAsync(savedTask.Username, taskUpdate.ConceptCode);
     }
 
     [Fact]
     public async Task UpdateUserTask_InvalidUpdate_Fail() { 
-        UserTasks taskUpdate = new UserTasks("johndoe@testing.com", null, "DoubLnkdLst", null, new DateOnly(2026, 12, 16), "InProgress", "Low");
+        UserTaskRequest taskUpdate = new UserTaskRequest("johndoe@testing.com", "DoubLnkdLst", new DateOnly(2026, 12, 16), "InProgress", "Low");
 
         bool didUpdateSucceed = await repositoryService.UpdateUserTaskAsync("johndoe@testing.com", "DoubLnkdLst",taskUpdate);
 
@@ -76,17 +79,17 @@ public class AppRepoTests : IAsyncLifetime
     public async Task GetUserTask_ValidCredentials_Succeed() {
         string username = "johndoe@testing.com";
         string conceptCode = "HashM";
-        UserTasks taskCreated = await repositoryService.SaveUserTaskAsync(
-            new UserTasks(username, null, conceptCode, null, new DateOnly(2026, 12, 31), null, "Low")
+        UserTaskResponse taskCreated = await repositoryService.SaveUserTaskAsync(
+            new UserTaskRequest(username, conceptCode, new DateOnly(2026, 12, 31), null, "Low")
         );
 
-        UserTasks task = await repositoryService.GetUserTaskAsync(username, conceptCode);
+        UserTaskResponse savedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
         
-        Assert.NotNull(task);
-        Assert.Equal(taskCreated.Username, task.Username);
-        Assert.Equal(taskCreated.ConceptCode, task.ConceptCode);
+        Assert.NotNull(savedTask);
+        Assert.Equal(taskCreated.Username, savedTask.Username);
+        Assert.Equal(taskCreated.ConceptName, savedTask.ConceptName);
 
-        await repositoryService.DeleteUserTaskAsync(task.Username, task.ConceptCode);
+        await repositoryService.DeleteUserTaskAsync(username, conceptCode);
     }
 
     [Fact]
@@ -94,7 +97,7 @@ public class AppRepoTests : IAsyncLifetime
         string username = "mothofeela@testing.com";
         string conceptCode = "HashS";
 
-        UserTasks task = await repositoryService.GetUserTaskAsync(username, conceptCode);
+        UserTaskResponse task = await repositoryService.GetUserTaskAsync(username, conceptCode);
         
         Assert.Null(task);
         
@@ -105,14 +108,14 @@ public class AppRepoTests : IAsyncLifetime
         String usernameJane = "janedoe@testing.com";
         String usernameJohn = "johndoe@testing.com";
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks("janedoe@testing.com", null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High")
+            new UserTaskRequest("janedoe@testing.com", "HashM", new DateOnly(2026, 11, 30), "InProgress", "High")
         );
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks("janedoe@testing.com", null, "ARS", null, new DateOnly(2026, 12, 2), "InProgress", "Medium")
+            new UserTaskRequest("janedoe@testing.com", "ARS", new DateOnly(2026, 12, 2), "InProgress", "Medium")
         );
 
-        List<UserTasks> allUserTasksJane = await repositoryService.GetAllUserTasksAsync(usernameJane);
-        List<UserTasks> allUserTasksJohn = await repositoryService.GetAllUserTasksAsync(usernameJohn);
+        List<UserTaskResponse> allUserTasksJane = await repositoryService.GetAllUserTasksAsync(usernameJane);
+        List<UserTaskResponse> allUserTasksJohn = await repositoryService.GetAllUserTasksAsync(usernameJohn);
 
         Assert.NotEmpty(allUserTasksJane);
         Assert.Equal(2, allUserTasksJane.Count);
@@ -127,11 +130,11 @@ public class AppRepoTests : IAsyncLifetime
         String username = "johndoe@testing.com";
         String conceptCode = "HashM";
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks(username, null, conceptCode, null, new DateOnly(2026, 11, 30), "InProgress", "High")
+            new UserTaskRequest(username, conceptCode, new DateOnly(2026, 11, 30), "InProgress", "High")
         );
 
         bool didDeleteSucceed = await repositoryService.DeleteUserTaskAsync(username, conceptCode);
-        UserTasks? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
+        UserTaskResponse? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
 
         Assert.True(didDeleteSucceed);
         Assert.Null(deletedTask);
@@ -143,7 +146,7 @@ public class AppRepoTests : IAsyncLifetime
         string conceptCode = "CircLnkdLst";
 
         bool didDeleteSucceed = await repositoryService.DeleteUserTaskAsync(username, conceptCode);
-        UserTasks? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
+        UserTaskResponse? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
 
         Assert.False(didDeleteSucceed);
         Assert.Null(deletedTask);
@@ -153,14 +156,14 @@ public class AppRepoTests : IAsyncLifetime
     public async Task DeleteUserTasks_RemoveAll_Succeed() {
         string username = "johndoe@testing.com";
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks(username, null, "HashM", null, new DateOnly(2026, 11, 30), "InProgress", "High")
+            new UserTaskRequest(username, "HashM", new DateOnly(2026, 11, 30), "InProgress", "High")
         );
         await repositoryService.SaveUserTaskAsync(
-            new UserTasks(username, null, "ARS", null, new DateOnly(2026, 12, 2), "InProgress", "Medium")
+            new UserTaskRequest(username, "ARS", new DateOnly(2026, 12, 2), "InProgress", "Medium")
         );
 
         await repositoryService.DeleteAllUserTasksAsync(username);
-        List<UserTasks> remainingTasks = await repositoryService.GetAllUserTasksAsync(username);
+        List<UserTaskResponse> remainingTasks = await repositoryService.GetAllUserTasksAsync(username);
 
         Assert.Empty(remainingTasks);
     }
