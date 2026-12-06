@@ -52,8 +52,10 @@ namespace Tsebo.Tests
                 .ExecuteDeleteAsync();
 
             await dbContext.Users
-                .Where(u => u.Username == "mothofeela@testing.com"
-                         || u.Username == "umuntunje@testing.com")
+                .Where(u => u.Username == "mothofeela@testing.example"
+                         || u.Username == "umuntunje@testing.example"
+                         || u.Username == "johndoe@testing.com"
+                         || u.Username == "janedoe@testing.com")
                 .ExecuteDeleteAsync();
 
             await dbContext.SaveChangesAsync();
@@ -102,7 +104,7 @@ namespace Tsebo.Tests
             {
                 Assert.NotNull(response);
                 Assert.NotEmpty(response);
-                Assert.Equal(2, response);
+                Assert.Equal(2, response.Count);
             }
         }
 
