@@ -74,13 +74,13 @@ namespace Tsebo.Tests
         public async Task GetAllTasks_SingleTask_Successful(string username)
         {
             string url = $"/tasks/{username}";
-            List<UserTasks>? tasks = new List<UserTasks>();
+            List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
 
             HttpResponseMessage response = await _client.GetAsync(url);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            tasks = await response.Content.ReadFromJsonAsync<List<UserTasks>>();
+            tasks = await response.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
 
             Assert.NotNull(tasks);
             Assert.NotEmpty(tasks);
@@ -92,13 +92,13 @@ namespace Tsebo.Tests
         public async Task GetAllTasks_MultipleTasks_Successful()
         {
             string url = "/tasks/janedoe@testing.com";
-            List<UserTasks>? tasks = new List<UserTasks>();
+            List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
 
             HttpResponseMessage response = await _client.GetAsync(url);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            tasks = await response.Content.ReadFromJsonAsync<List<UserTasks>>();
+            tasks = await response.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
 
             Assert.NotNull(tasks);
             Assert.NotEmpty(tasks);
@@ -109,13 +109,13 @@ namespace Tsebo.Tests
         public async Task GetAllTasks_NoTasks_Successful()
         {
             string url = "/tasks/johndoe@testing.com";
-            List<UserTasks>? tasks = new List<UserTasks>();
+            List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
 
             HttpResponseMessage response = await _client.GetAsync(url);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            tasks = await response.Content.ReadFromJsonAsync<List<UserTasks>>();
+            tasks = await response.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
 
             Assert.NotNull(tasks);
             Assert.Empty(tasks);
