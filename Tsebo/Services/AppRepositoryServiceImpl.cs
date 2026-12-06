@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tsebo.Entities;
 using Tsebo.Repository;
+using Tsebo.DTOs;
 
 namespace Tsebo.Services
 {
@@ -11,11 +12,11 @@ namespace Tsebo.Services
         public AppRepositoryServiceImpl(ApplicationDbContext dbContext) {
             this.dbContext = dbContext;
         }
-        async Task<UserTasks> IApplicationRepositoryService.SaveUserTaskAsync(UserTasks userTask)
+        async Task<UserTaskResponse> IApplicationRepositoryService.SaveUserTaskAsync(UserTaskRequest userTask)
         {
-            var createdTask = dbContext.UserTasks.Add(userTask);
+            var createdTask = dbContext.UserTasks.Add(userTask.ToEntity());
             await dbContext.SaveChangesAsync();
-            return createdTask.Entity;
+            return createdTask.Entity.ToResponse();
         }
 
         async Task<bool> IApplicationRepositoryService.DeleteUserTaskAsync(string username, string conceptCode)
@@ -37,19 +38,19 @@ namespace Tsebo.Services
             dbContext.ChangeTracker.Clear();
         }
 
-        async Task<UserTasks> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
+        async Task<UserTaskResponse> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
         {
             var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
-            return task;
+            return task.ToResponse();
         }
 
-        async Task<List<UserTasks>> IApplicationRepositoryService.GetAllUserTasksAsync(string username)
+        async Task<List<UserTaskResponse>> IApplicationRepositoryService.GetAllUserTasksAsync(string username)
         {
-            var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).ToListAsync<UserTasks>();
+            var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).Select(ut => ut.ToResponse()).ToListAsync();
             return allUserTasks;
         }
 
-        async Task<bool> IApplicationRepositoryService.UpdateUserTaskAsync(string username, string conceptCode, UserTasks userTask)
+        async Task<bool> IApplicationRepositoryService.UpdateUserTaskAsync(string username, string conceptCode, UserTaskRequest userTask)
         {
             var existingTask = await dbContext.UserTasks.FindAsync(username, conceptCode);
             if (existingTask == null)
@@ -57,7 +58,7 @@ namespace Tsebo.Services
                 return false;
             }
 
-            dbContext.UserTasks.Entry(existingTask).CurrentValues.SetValues(userTask);
+            dbContext.UserTasks.Entry(existingTask).CurrentValues.SetValues(userTask.ToEntity());
             await dbContext.SaveChangesAsync();
             return true;
         }
