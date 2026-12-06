@@ -1,31 +1,81 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Net.Http.Json;
 using System.Text;
 using Tsebo.DTOs;
+using Tsebo.Entities;
+using Tsebo.Repository;
 
 namespace Tsebo.Tests
 {
     [Collection("ApplicationFactoryCollection")]
-    public class UserTasksApiTests
+    public class UserTasksApiTests : IAsyncLifetime
     {
         private readonly CustomWebApplicationFactory _factory;
         private readonly HttpClient _client;
         private readonly string _baseUrl = "/tasks";
+        private readonly ApplicationDbContext dbContext;
+        private readonly IServiceScope _scope;
 
         public UserTasksApiTests(CustomWebApplicationFactory factory)
         {
             _factory = factory;
             _client = _factory.CreateClient();
+            _scope = _factory.Services.CreateScope();
+            dbContext = _scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         }
 
-        [Fact]
-        public async Task GetAllTasks()
+        public async Task DisposeAsync()
         {
+            await dbContext.UserTasks
+                .Where(ut => ut.Username == "mothofeela@testing.example"
+                          || ut.Username == "umuntunje@testing.example"
+                          || ut.Username == "janedoe@testing.com"
+                          || ut.Username == "johndoe@testing.com")
+                .ExecuteDeleteAsync();
+
+            await dbContext.Concepts
+            .Where(c => c.ConceptCode == "ARS"
+                     || c.ConceptCode == "HashM"
+                     || c.ConceptCode == "FL"
+                     || c.ConceptCode == "FEL"
+                     || c.ConceptCode == "WL"
+                     || c.ConceptCode == "DWL")
+            .ExecuteDeleteAsync();
+
+            await dbContext.Topics
+                .Where(t => t.TopicCode == "06"
+                        || t.TopicCode == "04")
+                .ExecuteDeleteAsync();
+
+            await dbContext.Users
+                .Where(u => u.Username == "mothofeela@testing.example"
+                         || u.Username == "umuntunje@testing.example"
+                         || u.Username == "johndoe@testing.com"
+                         || u.Username == "janedoe@testing.com")
+                .ExecuteDeleteAsync();
+
+            await dbContext.SaveChangesAsync();
+            _scope.Dispose();
+            dbContext.Dispose();
+        }
+
+
+
+        [Theory]
+        [InlineData("/mothofeela@testing.example")]
+        [InlineData("/umuntunje@testing.example")]
+        public async Task GetAllTasks_SingleTask_Successful(string username)
+        {
+            string url = _baseUrl + username;
             List<UserTaskResponse> response = new List<UserTaskResponse>();
+
             try
             {
-                response = await _client.GetFromJsonAsync<List<UserTaskResponse>>(_baseUrl);
+                response = await _client.GetFromJsonAsync<List<UserTaskResponse>>(url);
             } catch (NotImplementedException e)
             {
 
@@ -33,8 +83,90 @@ namespace Tsebo.Tests
             {
                 Assert.NotNull(response);
                 Assert.NotEmpty(response);
+                Assert.Single(response);
             }
 
+        }
+
+        [Fact]
+        public async Task GetAllTasks_MultipleTasks_Successful()
+        {
+            string url = _baseUrl + "/janedoe@testing.com";
+            List<UserTasks> response = new List<UserTasks>();
+
+            try
+            {
+                response = await _client.GetFromJsonAsync<List<UserTasks>>(url);
+            } catch (NotImplementedException e)
+            {
+
+            } finally
+            {
+                Assert.NotNull(response);
+                Assert.NotEmpty(response);
+                Assert.Equal(2, response.Count);
+            }
+        }
+
+        [Fact]
+        public async Task GetAllTasks_NoTasks_Successful()
+        {
+            string url = _baseUrl + "johndoe@testing.com";
+            List<UserTasks> response = new List<UserTasks>();
+
+            try
+            {
+                response = await _client.GetFromJsonAsync<List<UserTasks>>(url);
+            } catch (NotImplementedException e)
+            {
+
+            }
+            finally
+            {
+                Assert.NotNull(response);
+                Assert.Empty(response);
+            }
+        }
+
+
+
+        public async Task InitializeAsync()
+        {
+            List<Users> users = [
+                new Users("mothofeela@testing.example", "Motho", "Feela", null),
+                new Users("umuntunje@testing.example", "Umuntu", "Nje", null),
+                new Users("janedoe@testing.com","Jane","Doe", null),
+                new Users("johndoe@testing.com","John","Doe", null)
+            ];
+
+            List<Topics> topics = [
+                new Topics("06", "Collections", null, null),
+                new Topics("04", "Loops", null, null)
+            ];
+
+            List<Concepts> concepts = [
+                new Concepts("ARS", "Arrays", "06", null, null),
+                new Concepts("HashM", "HashMaps", "06", null, null),
+                new Concepts("DLL", "Doubly Linked Lists", "06", null, null),
+                new Concepts("WL", "While Loops", "04", null, null),
+                new Concepts("DWL", "Do-While Loops", "04", null, null),
+                new Concepts("FL", "For Loops", "04", null, null),
+                new Concepts("FEL", "For-Each Loops", "04", null, null)
+            ];
+
+            List<UserTasks> tasks = [
+                new UserTasks("mothofeela@testing.example", null, "HashM", null, new DateOnly(2026, 12, 15), "ToBeStarted", "High"),
+                new UserTasks("umuntunje@testing.example", null, "ARS", null, new DateOnly(2027, 01, 5), "InProgress", "Low"),
+                new UserTasks("janedoe@testing.com", null, "DWL", null, new DateOnly(2026, 12, 5), "Completed", "High"),
+                new UserTasks("janedoe@testing.com", null, "DLL", null, new DateOnly(2026, 12, 10), "InProgress", "Medium")
+            ];
+
+            dbContext.Users.AddRange(users);
+            dbContext.Topics.AddRange(topics);
+            dbContext.Concepts.AddRange(concepts);
+            dbContext.UserTasks.AddRange(tasks);
+      
+            await dbContext.SaveChangesAsync();
         }
     }
 }
