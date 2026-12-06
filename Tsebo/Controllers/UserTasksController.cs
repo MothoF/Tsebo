@@ -18,20 +18,20 @@ namespace Tsebo.Controllers
         }
 
         [HttpGet("{username}")]
-        public async Task<ActionResult<List<UserTasks>>> GetAllTasks(string username)
+        public async Task<ActionResult<List<UserTaskResponse>>> GetAllTasks(string username)
         {
             var tasks = await applicationRepository.GetAllUserTasksAsync(username);
             return Ok(tasks);
         }
 
         [HttpGet]
-        public async Task<ActionResult<UserTasks>> GetTask([FromQuery] string username, [FromQuery] string conceptCode)
+        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] string username, [FromQuery] string conceptCode)
         {
             throw new NotImplementedException();
         }
 
         [HttpPost]
-        public async Task<ActionResult<UserTasks>> SaveNewTask(UserTaskRequest NewTask)
+        public async Task<ActionResult<UserTaskResponse>> SaveNewTask(UserTaskRequest NewTask)
         {
             throw new NotImplementedException();
         }
