@@ -20,7 +20,8 @@ namespace Tsebo.Controllers
         [HttpGet("/{username : string}")]
         public async Task<ActionResult<List<UserTasks>>> GetAllTasks(string username)
         {
-            throw new NotImplementedException();
+            var tasks = await applicationRepository.GetAllUserTasksAsync(username);
+            return Ok(tasks);
         }
 
         [HttpGet]
