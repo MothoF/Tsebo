@@ -17,7 +17,7 @@ namespace Tsebo.Controllers
             this.applicationRepository = applicationRepository;
         }
 
-        [HttpGet("/{username : string}")]
+        [HttpGet("{username}")]
         public async Task<ActionResult<List<UserTasks>>> GetAllTasks(string username)
         {
             var tasks = await applicationRepository.GetAllUserTasksAsync(username);
@@ -36,7 +36,7 @@ namespace Tsebo.Controllers
             throw new NotImplementedException();
         }
 
-        [HttpDelete("/{username : string}")]
+        [HttpDelete("{username}")]
         public async Task<IActionResult> DeleteAllTasks(string username)
         {
             throw new NotImplementedException();

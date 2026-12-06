@@ -16,7 +16,7 @@ namespace Tsebo.Tests
     {
         private readonly CustomWebApplicationFactory _factory;
         private readonly HttpClient _client;
-        private readonly string _baseUrl = "/tasks";
+        private readonly string _baseUrl = "http://localhost:8080/tasks";
         private readonly ApplicationDbContext dbContext;
         private readonly IServiceScope _scope;
 
