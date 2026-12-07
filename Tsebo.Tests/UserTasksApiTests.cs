@@ -123,7 +123,7 @@ namespace Tsebo.Tests
         [Fact]
         public async Task GetTask_ValidTask_Successful()
         {
-            string url = "/tasks?username=janedoe@testing.com&concept=DWL";
+            string url = "/tasks?username=janedoe@testing.com&conceptcode=DWL";
 
             HttpResponseMessage response = await _client.GetAsync(url);
 
@@ -140,8 +140,8 @@ namespace Tsebo.Tests
         }
 
         [Theory]
-        [InlineData("/tasks?username=mothofeela@testing.example&concept=DLL")]
-        [InlineData("/tasks?username=umuntunje@testing.example&concept=HashM")]
+        [InlineData("/tasks?username=mothofeela@testing.example&conceptcode=DLL")]
+        [InlineData("/tasks?username=umuntunje@testing.example&conceptcode=HashM")]
         public async Task GetTask_InvalidTask_Fail(string url)
         {
             HttpResponseMessage response = await _client.GetAsync(url);
