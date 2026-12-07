@@ -58,9 +58,8 @@ public class AppRepoTests : IAsyncLifetime
 
         Assert.True(didUpdateSucceed);
 
-        Assert.Equal(updatedTask.Username, savedTask.Username);
-        Assert.Equal(updatedTask.ConceptName, savedTask.ConceptName);
-        Assert.Equal(updatedTask.Status, savedTask.Status);
+        Assert.Equal(savedTask.Username, updatedTask.Username);
+        Assert.Equal(savedTask.ConceptName, updatedTask.ConceptName);
         Assert.Equal(taskUpdate.Status, updatedTask.Status);
 
         await repositoryService.DeleteUserTaskAsync(savedTask.Username, taskUpdate.ConceptCode);
