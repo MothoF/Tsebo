@@ -49,8 +49,12 @@ namespace Tsebo.Services
 
         async Task<List<UserTaskResponse>> IApplicationRepositoryService.GetAllUserTasksAsync(string username)
         {
-            var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).Select(ut => ut.ToResponse()).ToListAsync();
-            return allUserTasks;
+            if (await dbContext.UserTasks.AnyAsync(ut => ut.Username == username))
+            {
+                var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).Select(ut => ut.ToResponse()).ToListAsync();
+                return allUserTasks;
+            }
+            return null;
         }
 
         async Task<bool> IApplicationRepositoryService.UpdateUserTaskAsync(string username, string conceptCode, UserTaskRequest userTask)
