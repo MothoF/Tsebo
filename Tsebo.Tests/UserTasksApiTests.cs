@@ -18,7 +18,6 @@ namespace Tsebo.Tests
     {
         private readonly CustomWebApplicationFactory _factory;
         private readonly HttpClient _client;
-        //private readonly string _baseUrl = "http://localhost:8080/tasks";
         private readonly ApplicationDbContext dbContext;
         private readonly IServiceScope _scope;
 
@@ -121,7 +120,33 @@ namespace Tsebo.Tests
             Assert.Empty(tasks);
         }
 
+        [Fact]
+        public async Task GetTask_ValidTask_Successful()
+        {
+            string url = "/tasks?username=janedoe@testing.com&concept=DWL";
 
+            HttpResponseMessage response = await _client.GetAsync(url);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            UserTaskResponse? task = await response.Content.ReadFromJsonAsync<UserTaskResponse>();
+
+            Assert.NotNull(task);
+            Assert.Equal("janedoe@testing.com", task.Username);
+            Assert.Equal("Do-While Loops",task.ConceptName);
+            Assert.Equal("Completed", task.Status);
+            Assert.Equal("High", task.Priority);
+            Assert.Equal(new DateOnly(2026, 12, 5), task.Deadline);
+        }
+
+        [Theory]
+        [InlineData("/tasks?username=mothofeela@testing.example&concept=DLL")]
+        [InlineData("/tasks?username=umuntunje@testing.example&concept=HashM")]
+        public async Task GetTask_InvalidTask_Fail(string url)
+        {
+            HttpResponseMessage response = await _client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
 
         public async Task InitializeAsync()
         {
