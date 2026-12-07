@@ -23,7 +23,7 @@ namespace Tsebo.Services
         {
             var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
 
-            if (task == null) { 
+            if (task == null) {
                 return false;
             }
 
@@ -38,9 +38,12 @@ namespace Tsebo.Services
             dbContext.ChangeTracker.Clear();
         }
 
-        async Task<UserTaskResponse> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
+        async Task<UserTaskResponse?> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
         {
             var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
+            if (task == null) {
+                return null;
+            }
             return task.ToResponse();
         }
 
