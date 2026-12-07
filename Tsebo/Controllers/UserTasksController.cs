@@ -25,9 +25,12 @@ namespace Tsebo.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] string username, [FromQuery] string concept)
+        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] string username, [FromQuery] string conceptcode)
         {
-            var task = await applicationRepository.GetUserTaskAsync(username, concept);
+            var task = await applicationRepository.GetUserTaskAsync(username, conceptcode);
+            if (task == null){
+                return NotFound();
+            }
             return Ok(task);
         }
 
