@@ -25,9 +25,10 @@ namespace Tsebo.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] string username, [FromQuery] string conceptCode)
+        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] string username, [FromQuery] string concept)
         {
-            throw new NotImplementedException();
+            var task = await applicationRepository.GetUserTaskAsync(username, concept);
+            return Ok(task);
         }
 
         [HttpPost]
