@@ -4,13 +4,13 @@ namespace Tsebo.Services
 {
     public interface IApplicationRepositoryService
     {
-        public Task<UserTasks> GetUserTaskAsync(string username, string conceptCode);
+        public Task<UserTaskResponse> GetUserTaskAsync(string username, string conceptCode);
 
-        public Task<List<UserTasks>> GetAllUserTasksAsync(string username);
+        public Task<List<UserTaskResponse>> GetAllUserTasksAsync(string username);
 
-        public Task<bool> UpdateUserTaskAsync(string username, string conceptCode, UserTasks userTask);
+        public Task<bool> UpdateUserTaskAsync(string username, string conceptCode, UserTaskRequest userTask);
 
-        public Task<UserTasks> SaveUserTaskAsync(UserTasks userTask);
+        public Task<UserTaskResponse> SaveUserTaskAsync(UserTaskRequest userTask);
 
         public Task DeleteAllUserTasksAsync(string username);
 
