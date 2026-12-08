@@ -221,6 +221,48 @@ namespace Tsebo.Tests
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 
+        [Theory]
+        [InlineData("janedoe@testing.com","DLL")]
+        [InlineData("mothofeela@testing.example", "ARS")]
+        public async Task DeleteTask_ValidDelete_Successful(string username, string conceptCode)
+        {
+            string urlDelete = $"/tasks?username={username}&conceptcode={conceptCode}";
+            string urlGetAll = $"/tasks/{username}";
+
+            HttpResponseMessage preDeleteGetAllResponse = await _client.GetAsync(urlGetAll);
+            Assert.Equal(HttpStatusCode.OK, preDeleteGetAllResponse.StatusCode);
+            List<UserTaskResponse>? tasksPreDelete = await preDeleteGetAllResponse.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
+
+            HttpResponseMessage deleteResponse = await _client.DeleteAsync(urlDelete);
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+            HttpResponseMessage postDeleteGetAllResponse = await _client.GetAsync(urlGetAll);
+            Assert.Equal(HttpStatusCode.OK, postDeleteGetAllResponse.StatusCode);
+            List<UserTaskResponse>? tasksPostDelete = await postDeleteGetAllResponse.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
+
+            Assert.True(tasksPostDelete!.Count == tasksPreDelete!.Count - 1);
+        }
+
+        [Theory]
+        [InlineData("janedoe@testing.com", "DLA")]
+        [InlineData("mothofeela@testing.example", "LRS")]
+        public async Task DeleteTask_InvalidDeleteConceptUnknown_Fail(string username, string conceptCode)
+        {
+            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+            HttpResponseMessage response = await _client.DeleteAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Theory]
+        [InlineData("janicedoe@testing.com", "DLL")]
+        [InlineData("mothupifeela@testing.example", "ARS")]
+        public async Task DeleteTask_InvalidDeleteUserUnknown_Fail(string username, string conceptCode)
+        {
+            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+            HttpResponseMessage response = await _client.DeleteAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
         public async Task InitializeAsync()
         {
             List<Users> users = [
