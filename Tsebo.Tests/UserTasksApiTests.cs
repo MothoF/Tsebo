@@ -164,16 +164,19 @@ namespace Tsebo.Tests
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
             UserTaskResponse? createdTask = await getResponse.Content.ReadFromJsonAsync<UserTaskResponse>();
+            UserTasks? createdTaskEntity = await dbContext.UserTasks.FindAsync(inputTask.Username, inputTask.ConceptCode);
 
             Assert.NotNull(createdTask);
+            Assert.NotNull(createdTaskEntity);
             Assert.Equal(inputTask.Username, createdTask.Username);
-            Assert.Equal("For-Each Loops", createdTask.ConceptName);
+            Assert.Equal(createdTaskEntity.Concept!.ConceptName, createdTask.ConceptName);
             Assert.Null(createdTask.Deadline);
             Assert.Null(createdTask.Priority);
             Assert.Equal(inputTask.Status, createdTask.Status);
 
-            //string urlDelete = "/tasks?username=johndoe@testing.com&conceptcode=FEL";
-            //await _client.DeleteAsync(urlDelete);
+            string urlDelete = "/tasks?username=johndoe@testing.com&conceptcode=FEL";
+            HttpResponseMessage deleteResponse = await _client.DeleteAsync(urlDelete);
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
         }
 
         [Fact]
@@ -228,6 +231,7 @@ namespace Tsebo.Tests
         {
             string urlDelete = $"/tasks?username={username}&conceptcode={conceptCode}";
             string urlGetAll = $"/tasks/{username}";
+            string urlGetDeleted = urlDelete;
 
             HttpResponseMessage preDeleteGetAllResponse = await _client.GetAsync(urlGetAll);
             Assert.Equal(HttpStatusCode.OK, preDeleteGetAllResponse.StatusCode);
@@ -240,7 +244,12 @@ namespace Tsebo.Tests
             Assert.Equal(HttpStatusCode.OK, postDeleteGetAllResponse.StatusCode);
             List<UserTaskResponse>? tasksPostDelete = await postDeleteGetAllResponse.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
 
-            Assert.True(tasksPostDelete!.Count == tasksPreDelete!.Count - 1);
+            HttpResponseMessage getDeletedResponse = await _client.GetAsync(urlGetDeleted);
+
+            Assert.NotNull(tasksPostDelete);
+            Assert.NotNull(tasksPreDelete);
+            Assert.True(tasksPostDelete.Count == tasksPreDelete.Count - 1);
+            Assert.Equal(HttpStatusCode.NotFound, getDeletedResponse.StatusCode);
         }
 
         [Theory]
@@ -252,6 +261,44 @@ namespace Tsebo.Tests
             HttpResponseMessage response = await _client.DeleteAsync(url);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
+
+        [Fact]
+        public async Task UpdateTask_ValidUpdate_Successful()
+        {
+            string username = "mothofeela@testing.example";
+            string conceptCode = "HashM";
+            UserTaskRequest taskUpdate = new UserTaskRequest(username, conceptCode, new DateOnly(2026, 12, 15), "InProgress", "High");
+            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+
+            HttpResponseMessage updateResponse = await _client.PutAsJsonAsync(url, taskUpdate);
+            Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
+
+            HttpResponseMessage getResponse = await _client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+            UserTasks? updatedTaskEntity = await dbContext.UserTasks.FindAsync(username,conceptCode);
+            UserTaskResponse? updatedTask = await getResponse.Content.ReadFromJsonAsync<UserTaskResponse>();
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+            Assert.NotNull(updatedTaskEntity);
+            Assert.NotNull(updatedTask);
+            Assert.Equal(taskUpdate.Username, updatedTask.Username);
+            Assert.Equal(updatedTaskEntity.Concept!.ConceptName, updatedTask.ConceptName);
+            Assert.Equal(taskUpdate.Status, updatedTask.Status);
+        }
+
+        [Theory]
+        [InlineData("mothofeela@testing.com", "HashM")]
+        [InlineData("umuntunje@testing.example", "HashM")]
+        public async Task UpdateTask_InvalidUpdateUnknownParameters_Fail(string username, string conceptCode)
+        {
+            UserTaskRequest taskUpdate = new UserTaskRequest(username, conceptCode, new DateOnly(2027, 12, 15), "InProgress", "Low");
+            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+
+            HttpResponseMessage updateResponse = await _client.PutAsJsonAsync(url, taskUpdate);
+            Assert.Equal(HttpStatusCode.NotFound, updateResponse.StatusCode);
+        }   
 
         public async Task InitializeAsync()
         {
