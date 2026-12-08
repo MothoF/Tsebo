@@ -72,7 +72,12 @@ namespace Tsebo.Controllers
         [HttpPut]
         public async Task<IActionResult> UpdateTask([FromQuery] string username, [FromQuery] string conceptcode, UserTaskRequest taskUpdate)
         {
-            throw new NotImplementedException();
+            var result = await applicationRepository.UpdateUserTaskAsync(username, conceptcode, taskUpdate);
+            if (!result)
+            {
+                return NotFound();
+            }
+            return NoContent();
         }
     }
 }
