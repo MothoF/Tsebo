@@ -187,6 +187,40 @@ namespace Tsebo.Tests
             Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         }
 
+        [Theory]
+        [InlineData("janedoe@testing.com")]
+        [InlineData("mothofeela@testing.example")]
+        [InlineData("umuntunje@testing.example")]
+        public async Task DeleteAllTasks_ValidDelete_Successful(string username)
+        {
+            string url = $"/tasks/{username}";
+
+            HttpResponseMessage response = await _client.DeleteAsync(url);
+
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+            HttpResponseMessage getResponse = await _client.GetAsync(url);
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+            List<UserTaskResponse>? tasks = await getResponse.Content.ReadFromJsonAsync<List<UserTaskResponse>>();
+
+            Assert.NotNull(tasks);
+            Assert.Empty(tasks);
+        }
+
+        [Theory]
+        [InlineData("mid@rand.com")]
+        [InlineData("johannes@burg.com")]
+        public async Task DeleteAllTasks_InvalidDeleteUserUnknown_Fail(string username)
+        {
+            string url = $"/tasks/{username}";
+
+            HttpResponseMessage response = await _client.DeleteAsync(url);
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
         public async Task InitializeAsync()
         {
             List<Users> users = [
