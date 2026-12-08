@@ -2,6 +2,7 @@
 using Tsebo.Entities;
 using Tsebo.Repository;
 using Tsebo.DTOs;
+using Tsebo.Exceptions;
 
 namespace Tsebo.Services
 {
@@ -61,7 +62,7 @@ namespace Tsebo.Services
                 var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).Select(ut => ut.ToResponse()).ToListAsync();
                 return allUserTasks;
             }
-            return null;
+            throw new ResourceNotFoundException($"username {username} does not exist.");
         }
 
         async Task<bool> IApplicationRepositoryService.UpdateUserTaskAsync(string username, string conceptCode, UserTaskRequest userTask)

@@ -9,6 +9,7 @@ using System.Net.Http.Json;
 using System.Text;
 using Tsebo.DTOs;
 using Tsebo.Entities;
+using Tsebo.Exceptions;
 using Tsebo.Repository;
 
 namespace Tsebo.Tests
@@ -117,6 +118,14 @@ namespace Tsebo.Tests
 
             Assert.NotNull(tasks);
             Assert.Empty(tasks);
+        }
+
+        [Fact]
+        public async Task GetAllTasks_InvalidUsername_Fail() {
+            string url = "/tasks/invalid@testing.com";
+
+            HttpResponseMessage response = await _client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 
         [Fact]

@@ -42,7 +42,8 @@ namespace Tsebo.Exceptions
 
             problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
 
-            await httpContext.Response.WriteAsJsonAsync(problemDetails);
+            httpContext.Response.StatusCode = statusCode;
+            await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 
             return true;
         }
