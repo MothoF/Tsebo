@@ -223,7 +223,7 @@ namespace Tsebo.Tests
 
         [Theory]
         [InlineData("janedoe@testing.com","DLL")]
-        [InlineData("mothofeela@testing.example", "ARS")]
+        [InlineData("mothofeela@testing.example", "HashM")]
         public async Task DeleteTask_ValidDelete_Successful(string username, string conceptCode)
         {
             string urlDelete = $"/tasks?username={username}&conceptcode={conceptCode}";
