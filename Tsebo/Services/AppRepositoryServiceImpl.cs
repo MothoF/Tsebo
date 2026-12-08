@@ -35,12 +35,14 @@ namespace Tsebo.Services
             return true;
         }
 
-        async Task IApplicationRepositoryService.DeleteAllUserTasksAsync(string username)
+        async Task<bool> IApplicationRepositoryService.DeleteAllUserTasksAsync(string username)
         {
             if (await dbContext.Users.AnyAsync(u => u.Username == username)){
                 await dbContext.UserTasks.Where(ut => ut.Username == username).ExecuteDeleteAsync();
                 dbContext.ChangeTracker.Clear();
+                return true;
             }
+            return false;
         }
 
         async Task<UserTaskResponse?> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)

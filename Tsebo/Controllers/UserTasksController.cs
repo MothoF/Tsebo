@@ -50,7 +50,12 @@ namespace Tsebo.Controllers
         [HttpDelete("{username}")]
         public async Task<IActionResult> DeleteAllTasks(string username)
         {
-            throw new NotImplementedException();
+            var result = await applicationRepository.DeleteAllUserTasksAsync(username);
+            if (!result)
+            {
+                return NotFound($"User with username {username} not found.");
+            }
+            return NoContent();
         }
 
         [HttpDelete]
