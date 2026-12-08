@@ -276,7 +276,7 @@ namespace Tsebo.Tests
             HttpResponseMessage getResponse = await _client.GetAsync(url);
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-            UserTasks? updatedTaskEntity = await dbContext.UserTasks.FindAsync(username,conceptCode);
+            UserTasks? updatedTaskEntity = await dbContext.UserTasks.FindAsync(username, conceptCode);
             UserTaskResponse? updatedTask = await getResponse.Content.ReadFromJsonAsync<UserTaskResponse>();
 
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
@@ -298,7 +298,7 @@ namespace Tsebo.Tests
 
             HttpResponseMessage updateResponse = await _client.PutAsJsonAsync(url, taskUpdate);
             Assert.Equal(HttpStatusCode.NotFound, updateResponse.StatusCode);
-        }   
+        }
 
         public async Task InitializeAsync()
         {
