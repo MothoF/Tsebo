@@ -29,7 +29,7 @@ namespace Tsebo.Controllers
         {
             var task = await applicationRepository.GetUserTaskAsync(username, conceptcode);
             if (task == null){
-                return NotFound();
+                return NotFound($"Task with username {username} and concept code {conceptcode} not found.");
             }
             return Ok(task);
         }
@@ -37,7 +37,14 @@ namespace Tsebo.Controllers
         [HttpPost]
         public async Task<ActionResult<UserTaskResponse>> SaveNewTask(UserTaskRequest NewTask)
         {
-            throw new NotImplementedException();
+            var createdTask = await applicationRepository.SaveUserTaskAsync(NewTask);
+
+            if (createdTask == null)
+            {
+                return Conflict($"Task with the username {NewTask.Username} and concept code {NewTask.ConceptCode} already exists.");
+            }
+
+            return CreatedAtAction("GetTask", new { username = createdTask.Username, conceptcode = NewTask.ConceptCode }, createdTask);
         }
 
         [HttpDelete("{username}")]

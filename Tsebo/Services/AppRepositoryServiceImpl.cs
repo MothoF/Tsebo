@@ -14,6 +14,9 @@ namespace Tsebo.Services
         }
         async Task<UserTaskResponse> IApplicationRepositoryService.SaveUserTaskAsync(UserTaskRequest userTask)
         {
+            if (await dbContext.UserTasks.AnyAsync(ut => ut.Username == userTask.Username && ut.ConceptCode == userTask.ConceptCode)){
+                return null;
+            }
             var createdTask = dbContext.UserTasks.Add(userTask.ToEntity());
             await dbContext.SaveChangesAsync();
             return createdTask.Entity.ToResponse();
