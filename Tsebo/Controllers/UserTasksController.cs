@@ -59,13 +59,18 @@ namespace Tsebo.Controllers
         }
 
         [HttpDelete]
-        public async Task<IActionResult> DeleteTask([FromQuery] string username, [FromQuery] string conceptCode)
+        public async Task<IActionResult> DeleteTask([FromQuery] string username, [FromQuery] string conceptcode)
         {
-            throw new NotImplementedException();
+            var result = await applicationRepository.DeleteUserTaskAsync(username, conceptcode);
+            if (!result)
+            {
+                return NotFound($"Task with username {username} and concept code {conceptcode} not found.");
+            }
+            return NoContent();
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateTask([FromQuery] string username, [FromQuery] string conceptCode, UserTaskRequest taskUpdate)
+        public async Task<IActionResult> UpdateTask([FromQuery] string username, [FromQuery] string conceptcode, UserTaskRequest taskUpdate)
         {
             throw new NotImplementedException();
         }
