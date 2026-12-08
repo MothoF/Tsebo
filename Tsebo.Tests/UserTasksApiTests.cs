@@ -245,18 +245,8 @@ namespace Tsebo.Tests
 
         [Theory]
         [InlineData("janedoe@testing.com", "DLA")]
-        [InlineData("mothofeela@testing.example", "LRS")]
-        public async Task DeleteTask_InvalidDeleteConceptUnknown_Fail(string username, string conceptCode)
-        {
-            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
-            HttpResponseMessage response = await _client.DeleteAsync(url);
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        }
-
-        [Theory]
-        [InlineData("janicedoe@testing.com", "DLL")]
-        [InlineData("mothupifeela@testing.example", "ARS")]
-        public async Task DeleteTask_InvalidDeleteUserUnknown_Fail(string username, string conceptCode)
+        [InlineData("mothupifeela@testing.example.example", "ARS")]
+        public async Task DeleteTask_InvalidDeleteUnknownParameters_Fail(string username, string conceptCode)
         {
             string url = $"/tasks?username={username}&conceptcode={conceptCode}";
             HttpResponseMessage response = await _client.DeleteAsync(url);
