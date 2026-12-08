@@ -1,3 +1,4 @@
+using Tsebo.Exceptions;
 using Tsebo.Repository;
 using Tsebo.Services;
 
@@ -8,8 +9,13 @@ builder.Services.AddNpgsql<ApplicationDbContext>(connectionString);
 builder.Services.AddScoped<IApplicationRepositoryService, AppRepositoryServiceImpl>();
 builder.Services.AddControllers();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.AutoUpdateDatabase();
 app.MapControllers();
 app.Run();
