@@ -172,13 +172,16 @@ namespace Tsebo.Tests
             Assert.Null(createdTask.Deadline);
             Assert.Null(createdTask.Priority);
             Assert.Equal(inputTask.Status, createdTask.Status);
+
+            //string urlDelete = "/tasks?username=johndoe@testing.com&conceptcode=FEL";
+            //await _client.DeleteAsync(urlDelete);
         }
 
         [Fact]
         public async Task SaveTask_InvalidTaskDuplicate_Fail()
         {
             string url = "/tasks";
-            UserTaskRequest inputTask = new UserTaskRequest("johndoe@testing.com", "FEL", null, "ToBeStarted", "Low");
+            UserTaskRequest inputTask = new UserTaskRequest("umuntunje@testing.example", "ARS", null, "InProgress", null);
 
             HttpResponseMessage response = await _client.PostAsJsonAsync(url, inputTask);
 
