@@ -68,11 +68,10 @@ namespace Tsebo.Tests
 
 
         [Theory]
-        [InlineData("mothofeela@testing.example")]
-        [InlineData("umuntunje@testing.example")]
-        public async Task GetAllTasks_SingleTask_Successful(string username)
+        [InlineData("/tasks/mothofeela@testing.example")]
+        [InlineData("/tasks/umuntunje@testing.example")]
+        public async Task GetAllTasks_SingleTask_Successful(string url)
         {
-            string url = $"/tasks/{username}";
             List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
 
             HttpResponseMessage response = await _client.GetAsync(url);
@@ -142,10 +141,48 @@ namespace Tsebo.Tests
         [Theory]
         [InlineData("/tasks?username=mothofeela@testing.example&conceptcode=DLL")]
         [InlineData("/tasks?username=umuntunje@testing.example&conceptcode=HashM")]
-        public async Task GetTask_InvalidTask_Fail(string url)
+        public async Task GetTask_InvalidTaskNotFound_Fail(string url)
         {
             HttpResponseMessage response = await _client.GetAsync(url);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task SaveTask_ValidTask_Successful()
+        {
+            string urlPost = "/tasks";
+            UserTaskRequest inputTask = new UserTaskRequest("johndoe@testing.com","FEL",null, "ToBeStarted",null);
+            UserTasks inputTaskAsEntity = inputTask.ToEntity();
+
+            HttpResponseMessage postResponse = await _client.PostAsJsonAsync(urlPost, inputTask);
+
+            Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
+
+            string urlGet = "/tasks?username=johndoe@testing.com&conceptcode=FEL";
+
+            HttpResponseMessage getResponse = await _client.GetAsync(urlGet);
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+            UserTaskResponse? createdTask = await getResponse.Content.ReadFromJsonAsync<UserTaskResponse>();
+
+            Assert.NotNull(createdTask);
+            Assert.Equal(inputTask.Username, createdTask.Username);
+            Assert.Equal(inputTaskAsEntity.Concept!.ConceptName, createdTask.ConceptName);
+            Assert.Null(createdTask.Deadline);
+            Assert.Null(createdTask.Priority);
+            Assert.Equal(inputTask.Status, createdTask.Status);
+        }
+
+        [Fact]
+        public async Task SaveTask_InvalidTaskDuplicate_Fail()
+        {
+            string url = "/tasks";
+            UserTaskRequest inputTask = new UserTaskRequest("johndoe@testing.com", "FEL", null, "ToBeStarted", "Low");
+
+            HttpResponseMessage response = await _client.PostAsJsonAsync(url, inputTask);
+
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         }
 
         public async Task InitializeAsync()
