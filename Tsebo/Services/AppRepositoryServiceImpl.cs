@@ -16,7 +16,7 @@ namespace Tsebo.Services
         async Task<UserTaskResponse> IApplicationRepositoryService.SaveUserTaskAsync(UserTaskRequest userTask)
         {
             if (await dbContext.UserTasks.AnyAsync(ut => ut.Username == userTask.Username && ut.ConceptCode == userTask.ConceptCode)){
-                return null;
+                throw new DuplicateResourceException($"Resource with username {userTask.Username} and concept code {userTask.ConceptCode} already exists!");
             }
             var createdTask = dbContext.UserTasks.Add(userTask.ToEntity());
             await dbContext.SaveChangesAsync();
@@ -28,7 +28,7 @@ namespace Tsebo.Services
             var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
 
             if (task == null) {
-                return false;
+                throw new ResourceNotFoundException($"Resource with username {username} and concept code {conceptCode} does not exist.");
             }
 
             dbContext.UserTasks.Remove(task);
@@ -43,14 +43,14 @@ namespace Tsebo.Services
                 dbContext.ChangeTracker.Clear();
                 return true;
             }
-            return false;
+            throw new ResourceNotFoundException($"Resource with username {username} does not exist.");
         }
 
-        async Task<UserTaskResponse?> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
+        async Task<UserTaskResponse> IApplicationRepositoryService.GetUserTaskAsync(string username, string conceptCode)
         {
             var task = await dbContext.UserTasks.FindAsync(username, conceptCode);
             if (task == null) {
-                return null;
+                throw new ResourceNotFoundException($"Resource with username {username} and concept code {conceptCode} does not exist.");
             }
             return task.ToResponse();
         }
@@ -62,7 +62,7 @@ namespace Tsebo.Services
                 var allUserTasks = await dbContext.UserTasks.Where(ut => ut.Username == username!).Select(ut => ut.ToResponse()).ToListAsync();
                 return allUserTasks;
             }
-            throw new ResourceNotFoundException($"username {username} does not exist.");
+            throw new ResourceNotFoundException($"Resource with username {username} does not exist.");
         }
 
         async Task<bool> IApplicationRepositoryService.UpdateUserTaskAsync(string username, string conceptCode, UserTaskRequest userTask)
@@ -70,7 +70,7 @@ namespace Tsebo.Services
             var existingTask = await dbContext.UserTasks.FindAsync(username, conceptCode);
             if (existingTask == null)
             {
-                return false;
+                throw new ResourceNotFoundException($"Resource with username {username} and concept code {conceptCode} does not exist.");
             }
 
             dbContext.UserTasks.Entry(existingTask).CurrentValues.SetValues(userTask.ToEntity());
