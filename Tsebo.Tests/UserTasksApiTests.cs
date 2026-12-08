@@ -152,7 +152,6 @@ namespace Tsebo.Tests
         {
             string urlPost = "/tasks";
             UserTaskRequest inputTask = new UserTaskRequest("johndoe@testing.com","FEL",null, "ToBeStarted",null);
-            UserTasks inputTaskAsEntity = inputTask.ToEntity();
 
             HttpResponseMessage postResponse = await _client.PostAsJsonAsync(urlPost, inputTask);
 
@@ -168,7 +167,7 @@ namespace Tsebo.Tests
 
             Assert.NotNull(createdTask);
             Assert.Equal(inputTask.Username, createdTask.Username);
-            Assert.Equal(inputTaskAsEntity.Concept!.ConceptName, createdTask.ConceptName);
+            Assert.Equal("For-Each Loops", createdTask.ConceptName);
             Assert.Null(createdTask.Deadline);
             Assert.Null(createdTask.Priority);
             Assert.Equal(inputTask.Status, createdTask.Status);
