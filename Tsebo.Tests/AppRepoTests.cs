@@ -7,6 +7,7 @@ using Tsebo.Repository;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Tsebo.DTOs;
+using Tsebo.Exceptions;
 
 [Collection("ApplicationFactoryCollection")]
 public class AppRepoTests : IAsyncLifetime
@@ -68,10 +69,8 @@ public class AppRepoTests : IAsyncLifetime
     [Fact]
     public async Task UpdateUserTask_InvalidUpdate_Fail() { 
         UserTaskRequest taskUpdate = new UserTaskRequest("johndoe@testing.com", "DoubLnkdLst", new DateOnly(2026, 12, 16), "InProgress", "Low");
-
-        bool didUpdateSucceed = await repositoryService.UpdateUserTaskAsync("johndoe@testing.com", "DoubLnkdLst",taskUpdate);
-
-        Assert.False(didUpdateSucceed);
+        Exception exception = await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await repositoryService.UpdateUserTaskAsync("johndoe@testing.com", "DoubLnkdLst", taskUpdate));
+        Assert.Equal($"Resource with username {taskUpdate.Username} and concept code {taskUpdate.ConceptCode} does not exist.", exception.Message);
     }
 
     [Fact]
@@ -96,10 +95,8 @@ public class AppRepoTests : IAsyncLifetime
         string username = "mothofeela@testing.com";
         string conceptCode = "HashS";
 
-        UserTaskResponse task = await repositoryService.GetUserTaskAsync(username, conceptCode);
-        
-        Assert.Null(task);
-        
+        Exception exception = await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await repositoryService.GetUserTaskAsync(username, conceptCode));
+        Assert.Equal($"Resource with username {username} and concept code {conceptCode} does not exist.", exception.Message);
     }
 
     [Fact]
@@ -144,11 +141,8 @@ public class AppRepoTests : IAsyncLifetime
         string username = "janedoe@testing.com";
         string conceptCode = "CircLnkdLst";
 
-        bool didDeleteSucceed = await repositoryService.DeleteUserTaskAsync(username, conceptCode);
-        UserTaskResponse? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
-
-        Assert.False(didDeleteSucceed);
-        Assert.Null(deletedTask);
+        Exception exception = await Assert.ThrowsAsync<ResourceNotFoundException>(async () => await repositoryService.DeleteUserTaskAsync(username, conceptCode));
+        Assert.Equal($"Resource with username {username} and concept code {conceptCode} does not exist.", exception.Message);
     }
 
     [Fact]
