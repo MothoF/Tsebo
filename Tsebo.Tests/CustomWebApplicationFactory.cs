@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Tsebo.Exceptions;
 using Tsebo.Repository;
 using Tsebo.Services;
 
@@ -25,9 +26,11 @@ namespace Tsebo.Tests
                 services.RemoveAll<ApplicationDbContext>();
                 services.RemoveAll<IApplicationRepositoryService>();
                 services.RemoveAll<AppRepositoryServiceImpl>();
+                services.RemoveAll<GlobalExceptionHandler>();
 
                 services.AddScoped<IApplicationRepositoryService, AppRepositoryServiceImpl>();
-                services.AddNpgsql<ApplicationDbContext>(connectionString); 
+                services.AddNpgsql<ApplicationDbContext>(connectionString);
+                services.AddExceptionHandler<GlobalExceptionHandler>();
             });
         }
     }

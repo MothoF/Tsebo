@@ -122,7 +122,7 @@ namespace Tsebo.Tests
 
         [Fact]
         public async Task GetAllTasks_InvalidUsername_Fail() {
-            string url = "/tasks/invalid@testing.com";
+            string url = "/tasks/umuntunje@testing.com";
 
             HttpResponseMessage response = await _client.GetAsync(url);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
