@@ -130,10 +130,10 @@ public class AppRepoTests : IAsyncLifetime
         );
 
         bool didDeleteSucceed = await repositoryService.DeleteUserTaskAsync(username, conceptCode);
-        UserTaskResponse? deletedTask = await repositoryService.GetUserTaskAsync(username, conceptCode);
 
         Assert.True(didDeleteSucceed);
-        Assert.Null(deletedTask);
+        Exception exception = await Assert.ThrowsAsync<ResourceNotFoundException>(async () => { await repositoryService.GetUserTaskAsync(username, conceptCode); });
+        Assert.Equal($"Resource with username {username} and concept code {conceptCode} does not exist.", exception.Message);
     }
 
     [Fact]
