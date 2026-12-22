@@ -1,0 +1,46 @@
+name: Tsebo-CI/CD-Pipeline
+on:
+  push:
+    branches:
+      - main
+      - Testing
+      - Controllers
+      - DatabaseAndRelated
+      - EntitiesAndRelated
+      - Pipeline
+      - ExceptionsAndRelated
+  pull_request:
+    branches:
+      - main
+      - Testing
+      - Controllers
+      - DatabaseAndRelated
+      - EntitiesAndRelated
+      - Pipeline
+      - ExceptionsAndRelated
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    -name: Build and Test Tesbo API
+    runs-on: ubuntu-latest
+
+    steps:
+      -name: checkout repository
+      uses: actions/checkout@v6
+
+      -name: Setup .NET SDK
+      uses: actions/septu-dotnet@v6
+      with:
+        dotnet-version: '10.0.x'
+
+      -name: restore dependencies
+      run: dotnet restore Tsebo.slnx
+
+      -name: build project
+      run: dotnet build Tsebo.slnx --configuration Release --no-restore
+
+      -name: Run automated tests
+      run: dotnet test Tsebo.slnx --configuration Release --no-build --no-restore
