@@ -4,6 +4,8 @@ services:
     build: .
     ports:
       - 8080:8080
+    environment:
+      connectionStrings__TseboPrimaryDb: "Host=postgres;Database=TseboPrimaryDb;Username=postgres;Password=Dom@1nExp@ns1on"
     depends_on:
       - postgres
   
@@ -13,5 +15,5 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: Dom@1nExp@ns1on
-      POSTGRES_DB: TseboDb
+      POSTGRES_DB: TseboPrimaryDb
 

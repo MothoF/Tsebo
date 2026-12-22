@@ -27,6 +27,24 @@ jobs:
     name: Build and Test Tesbo API
     runs-on: ubuntu-latest
 
+    env:
+      connectionStrings__TseboTestDb: "Host=localhost;Database=TseboTestDb;Username=postgres;Password=Dom@1nExp@ns1on"
+
+    services:
+      postgres:
+        image: postgres:18
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: Dom@1nExp@ns1on
+          POSTGRES_DB: TseboTestDb
+        options: >-
+          --health-cmd "pg_isready -U postgres -d TseboTestDb"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: checkout repository
       uses: actions/checkout@v6
