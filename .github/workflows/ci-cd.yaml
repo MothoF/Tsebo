@@ -27,20 +27,38 @@ jobs:
     name: Build and Test Tesbo API
     runs-on: ubuntu-latest
 
+    env:
+      connectionStrings__TseboTestDb: "Host=localhost;Port=5432;Database=TseboTestDb;Username=postgres;Password=Dom@1nExp@ns1on"
+
+    services:
+      postgres:
+        image: postgres:18
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: Dom@1nExp@ns1on
+          POSTGRES_DB: TseboTestDb
+        options: >-
+          --health-cmd "pg_isready -U postgres -d TseboTestDb"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
-      name: checkout repository
-      uses: actions/checkout@v6
+      - name: checkout repository
+        uses: actions/checkout@v6
 
-      name: Setup .NET SDK
-      uses: actions/septu-dotnet@v6
-      with:
-        dotnet-version: '10.0.x'
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
 
-      name: restore dependencies
-      run: dotnet restore Tsebo.slnx
+      - name: restore dependencies
+        run: dotnet restore Tsebo.slnx
 
-      name: build project
-      run: dotnet build Tsebo.slnx --configuration Release --no-restore
+      - name: build project
+        run: dotnet build Tsebo.slnx --configuration Release --no-restore
 
-      name: Run automated tests
-      run: dotnet test Tsebo.slnx --configuration Release --no-build --no-restore
+      - name: Run automated tests
+        run: dotnet test Tsebo.slnx --configuration Release --no-build --no-restore
