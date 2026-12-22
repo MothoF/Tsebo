@@ -8,9 +8,9 @@ WORKDIR /src
 COPY ["Tsebo.slnx", "./"]
 COPY ["Tsebo/Tsebo.csproj", "Tsebo/"]
 COPY ["Tsebo.Tests/Tsebo.Tests.csproj", "Tsebo.Tests/"]
-RUN dotnet restore "Tsebo.slnx" -c Release
+RUN dotnet restore "Tsebo.slnx"
 COPY . .
-RUN dotnet build "Tsebo/Tsebo.csproj" -c Release -o /app/build --no-restore
+RUN dotnet build "Tsebo.slnx" -c Release -o /app/build --no-restore
 
 FROM build AS test
 RUN dotnet test "Tsebo.Tests/Tsebo.Tests.csproj" -c Release --no-build
