@@ -55,10 +55,10 @@ namespace Tsebo.Tests
                 .ExecuteDeleteAsync();
 
             await dbContext.Users
-                .Where(u => u.Username == "mothofeela@testing.example"
-                         || u.Username == "umuntunje@testing.example"
-                         || u.Username == "johndoe@testing.com"
-                         || u.Username == "janedoe@testing.com")
+                .Where(u => u.UserName == "mothofeela@testing.example"
+                         || u.UserName == "umuntunje@testing.example"
+                         || u.UserName == "johndoe@testing.com"
+                         || u.UserName == "janedoe@testing.com")
                 .ExecuteDeleteAsync();
 
             await dbContext.SaveChangesAsync();

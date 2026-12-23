@@ -177,7 +177,6 @@ public class AppRepoTests : IAsyncLifetime
             .ExecuteDeleteAsync();
         await dbContext.SaveChangesAsync();
         scope.Dispose();
-        dbContext.Dispose();
     }
 
     public async Task InitializeAsync()
