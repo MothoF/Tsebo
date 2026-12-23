@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tsebo.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace Tsebo.Repository
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<Users>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
