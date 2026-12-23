@@ -21,7 +21,7 @@ namespace Tsebo.Repository
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<Users>()
-                .HasKey(u => new { u.Username });
+                .HasKey(u => new { u.UserName });
 
             modelBuilder.Entity<Modules>()
                 .HasKey(m => new { m.ModuleCode });

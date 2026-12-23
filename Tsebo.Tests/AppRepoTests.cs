@@ -172,8 +172,8 @@ public class AppRepoTests : IAsyncLifetime
             .ExecuteDeleteAsync();
 
         await dbContext.Users
-            .Where(u => u.Username == "johndoe@testing.com"
-                     || u.Username == "janedoe@testing.com")
+            .Where(u => u.UserName == "johndoe@testing.com"
+                     || u.UserName == "janedoe@testing.com")
             .ExecuteDeleteAsync();
         await dbContext.SaveChangesAsync();
         scope.Dispose();
