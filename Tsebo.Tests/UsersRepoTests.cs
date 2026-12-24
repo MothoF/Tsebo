@@ -14,12 +14,12 @@ namespace Tsebo.Tests
         private readonly UserManager<Users> userManager;
         private readonly IUserRepositoryService userRepositoryService;
 
-        public UsersRepoTests(CustomWebApplicationFactory factory, UserManager<Users> userManager)
+        public UsersRepoTests(CustomWebApplicationFactory factory)
         {
             this.factory = factory;
-            this.userManager = userManager;
             scope = factory.Services.CreateScope();
             userRepositoryService = scope.ServiceProvider.GetRequiredService<IUserRepositoryService>();
+            userManager = scope.ServiceProvider.GetRequiredService<UserManager<Users>>();
         }
 
         [Fact]
