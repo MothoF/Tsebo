@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using Tsebo.Entities;
 using Tsebo.Exceptions;
 using Tsebo.Repository;
 using Tsebo.Services;
@@ -20,10 +22,12 @@ builder.Services.AddNpgsql<ApplicationDbContext>(connectionString, optionsAction
 });
 
 builder.Services.AddScoped<IApplicationRepositoryService, AppRepositoryServiceImpl>();
+builder.Services.AddScoped<IUserRepositoryService, UserRepositoryServiceImpl>();
 builder.Services.AddControllers();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddIdentity<Users,IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
 
 
 var app = builder.Build();
