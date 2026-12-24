@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Tsebo.Entities;
 
 namespace Tsebo.Services
@@ -9,12 +10,12 @@ namespace Tsebo.Services
             throw new NotImplementedException();
         }
 
-        public Task AddUserAsync(Users user)
+        public Task<IdentityResult> AddUserAsync(Users user, string password)
         {
             throw new NotImplementedException();
         }
 
-        public Task UpdateUserAsync(Users user)
+        public Task UpdateUserAsync(int userId, Users updatedUser)
         {
             throw new NotImplementedException();
         }
