@@ -35,7 +35,7 @@ namespace Tsebo.Repository
                 .HasKey(c => new { c.ConceptCode });
 
             modelBuilder.Entity<UserTasks>()
-                .HasKey(ut => new { ut.Username, ut.ConceptCode });
+                .HasKey(ut => new { ut.UserId, ut.ConceptCode });
 
             modelBuilder.Entity<ModuleTopics>()
                 .HasKey(mt => new { mt.ModuleCode, mt.TopicCode });
@@ -44,7 +44,7 @@ namespace Tsebo.Repository
             modelBuilder.Entity<UserTasks>()
                 .HasOne(ut => ut.User)
                 .WithMany(u => u.UserTasks)
-                .HasForeignKey(ut => ut.Username);
+                .HasForeignKey(ut => ut.UserId);
 
             modelBuilder.Entity<UserTasks>()
                 .HasOne(ut => ut.Concept)

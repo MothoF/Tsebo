@@ -7,7 +7,7 @@ namespace Tsebo.DTOs
     public record UserTaskRequest
     {
         [Required]
-        public string Username { get; set; }
+        public int UserId { get; set; }
         [Required]
         public string ConceptCode { get; set; }
         public DateOnly? Deadline { get; set; }
@@ -15,9 +15,9 @@ namespace Tsebo.DTOs
         public string? Priority { get; set; }
 
         [SetsRequiredMembers]
-        public UserTaskRequest(string username, string conceptCode, DateOnly? deadline, string? status, string? priority)
+        public UserTaskRequest(int userId, string conceptCode, DateOnly? deadline, string? status, string? priority)
         {
-            Username = username;
+            UserId = userId;
             ConceptCode = conceptCode;
             Deadline = deadline;
             Status = status;
@@ -26,7 +26,7 @@ namespace Tsebo.DTOs
 
         public UserTasks ToEntity()
         {
-            return new UserTasks(Username, null, ConceptCode, null, Deadline, Status, Priority);
+            return new UserTasks(UserId, null, ConceptCode, null, Deadline, Status, Priority);
         }
     }
 }
