@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Tsebo.Entities;
 using Tsebo.Exceptions;
 using Tsebo.Repository;
 using Tsebo.Services;
@@ -27,10 +29,13 @@ namespace Tsebo.Tests
                 services.RemoveAll<IApplicationRepositoryService>();
                 services.RemoveAll<AppRepositoryServiceImpl>();
                 services.RemoveAll<GlobalExceptionHandler>();
+                services.RemoveAll<UserManager<Users>>();
+                services.RemoveAll<IUserStore<Users>>();
 
                 services.AddScoped<IApplicationRepositoryService, AppRepositoryServiceImpl>();
                 services.AddNpgsql<ApplicationDbContext>(connectionString);
                 services.AddExceptionHandler<GlobalExceptionHandler>();
+                services.AddIdentity<Users, IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
             });
         }
     }
