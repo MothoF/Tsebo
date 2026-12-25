@@ -1,16 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tsebo.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Tsebo.Repository
 {
-    public class ApplicationDbContext : IdentityDbContext<Users>
+    public class ApplicationDbContext : IdentityDbContext<Users, IdentityRole<int>, int>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
 
-        public DbSet<Users> Users => Set<Users>();
+        // public DbSet<Users> Users => Set<Users>();
         public DbSet<Modules> Modules => Set<Modules>();
         public DbSet<Topics> Topics => Set<Topics>();
         public DbSet<Concepts> Concepts => Set<Concepts>();
@@ -21,8 +22,8 @@ namespace Tsebo.Repository
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Users>()
-                .HasKey(u => new { u.UserName });
+            // modelBuilder.Entity<Users>()
+            //     .HasKey(u => new { u.UserName });
 
             modelBuilder.Entity<Modules>()
                 .HasKey(m => new { m.ModuleCode });

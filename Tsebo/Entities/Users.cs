@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Tsebo.Entities
 {
-    public class Users : IdentityUser
+    public class Users : IdentityUser<int>
     {
         public required string FirstName { get; set; }
         public required string LastName { get; set; }
