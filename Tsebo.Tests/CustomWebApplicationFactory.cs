@@ -35,7 +35,7 @@ namespace Tsebo.Tests
                 services.AddScoped<IApplicationRepositoryService, AppRepositoryServiceImpl>();
                 services.AddNpgsql<ApplicationDbContext>(connectionString);
                 services.AddExceptionHandler<GlobalExceptionHandler>();
-                services.AddIdentity<Users, IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+                services.AddIdentity<Users, IdentityRole<int>>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
             });
         }
     }
