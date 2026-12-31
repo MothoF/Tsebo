@@ -20,7 +20,8 @@ namespace Tsebo.Services
             }
             dbContext.UserTasks.Add(userTask.ToEntity());
             await dbContext.SaveChangesAsync();
-            var savedTask = await dbContext.UserTasks.FindAsync(userTask.UserId, userTask.ConceptCode);
+            var savedTask = await dbContext.UserTasks.Include(ut => ut.User).Include(ut => ut.Concept).ThenInclude(c => c.Topic)
+            .SingleAsync(ut => ut.UserId == userTask.UserId && ut.ConceptCode == userTask.ConceptCode);
             return savedTask.ToResponse();
         }
 
@@ -49,7 +50,8 @@ namespace Tsebo.Services
 
         async Task<UserTaskResponse> IApplicationRepositoryService.GetUserTaskAsync(int userId, string conceptCode)
         {
-            var task = await dbContext.UserTasks.FindAsync(userId, conceptCode);
+            var task = await dbContext.UserTasks.Include(ut => ut.User).Include(ut => ut.Concept).ThenInclude(c => c.Topic)
+            .SingleOrDefaultAsync(ut => ut.UserId == userId && ut.ConceptCode == conceptCode);
             if (task == null) {
                 throw new ResourceNotFoundException($"Resource with user id {userId} and concept code {conceptCode} does not exist.");
             }

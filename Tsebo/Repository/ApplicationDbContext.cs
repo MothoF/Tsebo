@@ -70,6 +70,10 @@ namespace Tsebo.Repository
                 .Navigation(ut => ut.Concept)
                 .AutoInclude();
 
+            modelBuilder.Entity<UserTasks>()
+                .Navigation(ut => ut.User)
+                .AutoInclude();
+
             modelBuilder.Entity<Concepts>()
                 .Navigation(c => c.Topic)
                 .AutoInclude();

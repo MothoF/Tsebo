@@ -10,7 +10,7 @@ using Tsebo.DTOs;
 using Tsebo.Exceptions;
 
 [Collection("ApplicationFactoryCollection")]
-public class AppRepoTests : IAsyncLifetime
+public class AppRepoTests : IClassFixture<AppDataFixture>, IAsyncLifetime
 {
     private readonly IApplicationRepositoryService repositoryService;
     private readonly CustomWebApplicationFactory factory;
@@ -171,26 +171,26 @@ public class AppRepoTests : IAsyncLifetime
             .Where(t => t.TopicCode == "06")
             .ExecuteDeleteAsync();
 
-        await dbContext.Users
-            .Where(u => u.UserName == "johndoe@testing.com"
-                     || u.UserName == "janedoe@testing.com")
-            .ExecuteDeleteAsync();
+        // await dbContext.Users
+        //     .Where(u => u.UserName == "johndoe@testing.com"
+        //              || u.UserName == "janedoe@testing.com")
+        //     .ExecuteDeleteAsync();
         await dbContext.SaveChangesAsync();
         scope.Dispose();
     }
 
     public async Task InitializeAsync()
     {
-        Users user1 = new Users("johndoe@testing.com", "John", "Doe", null);
-        Users user2 = new Users("janedoe@testing.com", "Jane", "Doe", null);
+        // Users user1 = new Users("johndoe@testing.com", "John", "Doe", null);
+        // Users user2 = new Users("janedoe@testing.com", "Jane", "Doe", null);
 
         Topics topic = new Topics("06", "Collections", null, null);
         
         Concepts concept1 = new Concepts("ARS", "Arrays", "06", null, null);
         Concepts concept2 = new Concepts("HashM", "HashMaps", "06", null, null);
 
-        dbContext.Users.Add(user1);
-        dbContext.Users.Add(user2);
+        // dbContext.Users.Add(user1);
+        // dbContext.Users.Add(user2);
         dbContext.Topics.Add(topic);
         dbContext.Concepts.Add(concept1);
         dbContext.Concepts.Add(concept2);
