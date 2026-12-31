@@ -1,15 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tsebo.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Tsebo.Repository
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<Users, IdentityRole<int>, int>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
 
-        public DbSet<Users> Users => Set<Users>();
+        // public DbSet<Users> Users => Set<Users>();
         public DbSet<Modules> Modules => Set<Modules>();
         public DbSet<Topics> Topics => Set<Topics>();
         public DbSet<Concepts> Concepts => Set<Concepts>();
@@ -20,8 +22,8 @@ namespace Tsebo.Repository
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Users>()
-                .HasKey(u => new { u.Username });
+            // modelBuilder.Entity<Users>()
+            //     .HasKey(u => new { u.UserName });
 
             modelBuilder.Entity<Modules>()
                 .HasKey(m => new { m.ModuleCode });
@@ -33,7 +35,7 @@ namespace Tsebo.Repository
                 .HasKey(c => new { c.ConceptCode });
 
             modelBuilder.Entity<UserTasks>()
-                .HasKey(ut => new { ut.Username, ut.ConceptCode });
+                .HasKey(ut => new { ut.UserId, ut.ConceptCode });
 
             modelBuilder.Entity<ModuleTopics>()
                 .HasKey(mt => new { mt.ModuleCode, mt.TopicCode });
@@ -42,7 +44,7 @@ namespace Tsebo.Repository
             modelBuilder.Entity<UserTasks>()
                 .HasOne(ut => ut.User)
                 .WithMany(u => u.UserTasks)
-                .HasForeignKey(ut => ut.Username);
+                .HasForeignKey(ut => ut.UserId);
 
             modelBuilder.Entity<UserTasks>()
                 .HasOne(ut => ut.Concept)
@@ -66,6 +68,10 @@ namespace Tsebo.Repository
 
             modelBuilder.Entity<UserTasks>()
                 .Navigation(ut => ut.Concept)
+                .AutoInclude();
+
+            modelBuilder.Entity<UserTasks>()
+                .Navigation(ut => ut.User)
                 .AutoInclude();
 
             modelBuilder.Entity<Concepts>()

@@ -141,6 +141,7 @@ namespace Tsebo.Repository
         {
             return new List<ModuleTopics>
             {
+                new ModuleTopics("CSF", "CSF-ALG", null, null),
                 new ModuleTopics("CSF", "CSF-DS", null, null),
                 new ModuleTopics("CSF", "CSF-CX", null, null),
                 new ModuleTopics("CSF", "CSF-OS", null, null),

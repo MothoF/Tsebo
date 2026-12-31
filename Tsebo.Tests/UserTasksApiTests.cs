@@ -14,7 +14,7 @@ using Tsebo.Repository;
 
 namespace Tsebo.Tests
 {
-    [Collection("ApplicationFactoryCollection")]
+    [Collection("ApplicationDataCollection")]
     public class UserTasksApiTests : IAsyncLifetime
     {
         private readonly CustomWebApplicationFactory _factory;
@@ -22,21 +22,24 @@ namespace Tsebo.Tests
         private readonly ApplicationDbContext dbContext;
         private readonly IServiceScope _scope;
 
-        public UserTasksApiTests(CustomWebApplicationFactory factory)
+        private readonly AppDataFixture fixture;
+
+        public UserTasksApiTests(AppDataFixture fixture)
         {
-            _factory = factory;
-            _client = _factory.CreateClient();
+            this.fixture = fixture;
+            _factory = this.fixture.factory;
             _scope = _factory.Services.CreateScope();
             dbContext = _scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            _client = _factory.CreateClient();
         }
 
         public async Task DisposeAsync()
         {
             await dbContext.UserTasks
-                .Where(ut => ut.Username == "mothofeela@testing.example"
-                          || ut.Username == "umuntunje@testing.example"
-                          || ut.Username == "janedoe@testing.com"
-                          || ut.Username == "johndoe@testing.com")
+                .Where(ut => ut.UserId == 1
+                          || ut.UserId == 2
+                          || ut.UserId == 3
+                          || ut.UserId == 4)
                 .ExecuteDeleteAsync();
 
             await dbContext.Concepts
@@ -54,23 +57,15 @@ namespace Tsebo.Tests
                         || t.TopicCode == "04")
                 .ExecuteDeleteAsync();
 
-            await dbContext.Users
-                .Where(u => u.Username == "mothofeela@testing.example"
-                         || u.Username == "umuntunje@testing.example"
-                         || u.Username == "johndoe@testing.com"
-                         || u.Username == "janedoe@testing.com")
-                .ExecuteDeleteAsync();
-
             await dbContext.SaveChangesAsync();
             _scope.Dispose();
-            dbContext.Dispose();
         }
 
 
 
         [Theory]
-        [InlineData("/tasks/mothofeela@testing.example")]
-        [InlineData("/tasks/umuntunje@testing.example")]
+        [InlineData("/tasks/3")]
+        [InlineData("/tasks/4")]
         public async Task GetAllTasks_SingleTask_Successful(string url)
         {
             List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
@@ -90,7 +85,7 @@ namespace Tsebo.Tests
         [Fact]
         public async Task GetAllTasks_MultipleTasks_Successful()
         {
-            string url = "/tasks/janedoe@testing.com";
+            string url = "/tasks/2";
             List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
 
             HttpResponseMessage response = await _client.GetAsync(url);
@@ -107,7 +102,7 @@ namespace Tsebo.Tests
         [Fact]
         public async Task GetAllTasks_NoTasks_Successful()
         {
-            string url = "/tasks/johndoe@testing.com";
+            string url = "/tasks/1";
             List<UserTaskResponse>? tasks = new List<UserTaskResponse>();
 
             HttpResponseMessage response = await _client.GetAsync(url);
@@ -121,8 +116,8 @@ namespace Tsebo.Tests
         }
 
         [Fact]
-        public async Task GetAllTasks_InvalidUsername_Fail() {
-            string url = "/tasks/umuntunje@testing.com";
+        public async Task GetAllTasks_InvalidUserNonExistent_Fail() {
+            string url = "/tasks/5";
 
             HttpResponseMessage response = await _client.GetAsync(url);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -131,7 +126,7 @@ namespace Tsebo.Tests
         [Fact]
         public async Task GetTask_ValidTask_Successful()
         {
-            string url = "/tasks?username=janedoe@testing.com&conceptcode=DWL";
+            string url = "/tasks?userid=2&conceptcode=DWL";
 
             HttpResponseMessage response = await _client.GetAsync(url);
 
@@ -140,7 +135,7 @@ namespace Tsebo.Tests
             UserTaskResponse? task = await response.Content.ReadFromJsonAsync<UserTaskResponse>();
 
             Assert.NotNull(task);
-            Assert.Equal("janedoe@testing.com", task.Username);
+            Assert.Equal("janedoe@testing.com", task.UserName);
             Assert.Equal("Do-While Loops",task.ConceptName);
             Assert.Equal("Completed", task.Status);
             Assert.Equal("High", task.Priority);
@@ -148,8 +143,8 @@ namespace Tsebo.Tests
         }
 
         [Theory]
-        [InlineData("/tasks?username=mothofeela@testing.example&conceptcode=DLL")]
-        [InlineData("/tasks?username=umuntunje@testing.example&conceptcode=HashM")]
+        [InlineData("/tasks?userid=3&conceptcode=DLL")]
+        [InlineData("/tasks?userid=4&conceptcode=HashM")]
         public async Task GetTask_InvalidTaskNotFound_Fail(string url)
         {
             HttpResponseMessage response = await _client.GetAsync(url);
@@ -160,30 +155,30 @@ namespace Tsebo.Tests
         public async Task SaveTask_ValidTask_Successful()
         {
             string urlPost = "/tasks";
-            UserTaskRequest inputTask = new UserTaskRequest("johndoe@testing.com","FEL",null, "ToBeStarted",null);
+            UserTaskRequest inputTask = new UserTaskRequest(1,"FEL",null, "ToBeStarted",null);
 
             HttpResponseMessage postResponse = await _client.PostAsJsonAsync(urlPost, inputTask);
 
             Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
 
-            string urlGet = "/tasks?username=johndoe@testing.com&conceptcode=FEL";
+            string urlGet = "/tasks?userid=1&conceptcode=FEL";
 
             HttpResponseMessage getResponse = await _client.GetAsync(urlGet);
 
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
             UserTaskResponse? createdTask = await getResponse.Content.ReadFromJsonAsync<UserTaskResponse>();
-            UserTasks? createdTaskEntity = await dbContext.UserTasks.FindAsync(inputTask.Username, inputTask.ConceptCode);
+            UserTasks? createdTaskEntity = await dbContext.UserTasks.FindAsync(inputTask.UserId, inputTask.ConceptCode);
 
             Assert.NotNull(createdTask);
             Assert.NotNull(createdTaskEntity);
-            Assert.Equal(inputTask.Username, createdTask.Username);
+            Assert.Equal(inputTask.UserId, createdTaskEntity.UserId);
             Assert.Equal(createdTaskEntity.Concept!.ConceptName, createdTask.ConceptName);
             Assert.Null(createdTask.Deadline);
             Assert.Null(createdTask.Priority);
             Assert.Equal(inputTask.Status, createdTask.Status);
 
-            string urlDelete = "/tasks?username=johndoe@testing.com&conceptcode=FEL";
+            string urlDelete = "/tasks?userid=1&conceptcode=FEL";
             HttpResponseMessage deleteResponse = await _client.DeleteAsync(urlDelete);
             Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
         }
@@ -192,7 +187,7 @@ namespace Tsebo.Tests
         public async Task SaveTask_InvalidTaskDuplicate_Fail()
         {
             string url = "/tasks";
-            UserTaskRequest inputTask = new UserTaskRequest("umuntunje@testing.example", "ARS", null, "InProgress", null);
+            UserTaskRequest inputTask = new UserTaskRequest(4, "ARS", null, "InProgress", null);
 
             HttpResponseMessage response = await _client.PostAsJsonAsync(url, inputTask);
 
@@ -200,12 +195,12 @@ namespace Tsebo.Tests
         }
 
         [Theory]
-        [InlineData("janedoe@testing.com")]
-        [InlineData("mothofeela@testing.example")]
-        [InlineData("umuntunje@testing.example")]
-        public async Task DeleteAllTasks_ValidDelete_Successful(string username)
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        public async Task DeleteAllTasks_ValidDelete_Successful(int userid)
         {
-            string url = $"/tasks/{username}";
+            string url = $"/tasks/{userid}";
 
             HttpResponseMessage response = await _client.DeleteAsync(url);
 
@@ -222,11 +217,11 @@ namespace Tsebo.Tests
         }
 
         [Theory]
-        [InlineData("mid@rand.com")]
-        [InlineData("johannes@burg.com")]
-        public async Task DeleteAllTasks_InvalidDeleteUserUnknown_Fail(string username)
+        [InlineData(6)]
+        [InlineData(7)]
+        public async Task DeleteAllTasks_InvalidDeleteUserUnknown_Fail(int userid)
         {
-            string url = $"/tasks/{username}";
+            string url = $"/tasks/{userid}";
 
             HttpResponseMessage response = await _client.DeleteAsync(url);
 
@@ -234,12 +229,12 @@ namespace Tsebo.Tests
         }
 
         [Theory]
-        [InlineData("janedoe@testing.com","DLL")]
-        [InlineData("mothofeela@testing.example", "HashM")]
-        public async Task DeleteTask_ValidDelete_Successful(string username, string conceptCode)
+        [InlineData(2,"DLL")]
+        [InlineData(3, "HashM")]
+        public async Task DeleteTask_ValidDelete_Successful(int userid, string conceptCode)
         {
-            string urlDelete = $"/tasks?username={username}&conceptcode={conceptCode}";
-            string urlGetAll = $"/tasks/{username}";
+            string urlDelete = $"/tasks?userid={userid}&conceptcode={conceptCode}";
+            string urlGetAll = $"/tasks/{userid}";
             string urlGetDeleted = urlDelete;
 
             HttpResponseMessage preDeleteGetAllResponse = await _client.GetAsync(urlGetAll);
@@ -262,11 +257,11 @@ namespace Tsebo.Tests
         }
 
         [Theory]
-        [InlineData("janedoe@testing.com", "DLA")]
-        [InlineData("mothupifeela@testing.example.example", "ARS")]
-        public async Task DeleteTask_InvalidDeleteUnknownParameters_Fail(string username, string conceptCode)
+        [InlineData(2, "DLA")]
+        [InlineData(8, "ARS")]
+        public async Task DeleteTask_InvalidDeleteUnknownParameters_Fail(int userid, string conceptCode)
         {
-            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+            string url = $"/tasks?userid={userid}&conceptcode={conceptCode}";
             HttpResponseMessage response = await _client.DeleteAsync(url);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
@@ -274,10 +269,10 @@ namespace Tsebo.Tests
         [Fact]
         public async Task UpdateTask_ValidUpdate_Successful()
         {
-            string username = "mothofeela@testing.example";
+            int userid = 3;
             string conceptCode = "HashM";
-            UserTaskRequest taskUpdate = new UserTaskRequest(username, conceptCode, new DateOnly(2026, 12, 15), "InProgress", "High");
-            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+            UserTaskRequest taskUpdate = new UserTaskRequest(userid, conceptCode, new DateOnly(2026, 12, 15), "InProgress", "High");
+            string url = $"/tasks?userid={userid}&conceptcode={conceptCode}";
 
             HttpResponseMessage updateResponse = await _client.PutAsJsonAsync(url, taskUpdate);
             Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
@@ -285,25 +280,25 @@ namespace Tsebo.Tests
             HttpResponseMessage getResponse = await _client.GetAsync(url);
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
-            UserTasks? updatedTaskEntity = await dbContext.UserTasks.FindAsync(username, conceptCode);
+            UserTasks? updatedTaskEntity = await dbContext.UserTasks.FindAsync(userid, conceptCode);
             UserTaskResponse? updatedTask = await getResponse.Content.ReadFromJsonAsync<UserTaskResponse>();
 
             Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
             Assert.NotNull(updatedTaskEntity);
             Assert.NotNull(updatedTask);
-            Assert.Equal(taskUpdate.Username, updatedTask.Username);
+            Assert.Equal(taskUpdate.UserId, updatedTaskEntity.UserId);
             Assert.Equal(updatedTaskEntity.Concept!.ConceptName, updatedTask.ConceptName);
             Assert.Equal(taskUpdate.Status, updatedTask.Status);
         }
 
         [Theory]
-        [InlineData("mothofeela@testing.com", "HashM")]
-        [InlineData("umuntunje@testing.example", "HashM")]
-        public async Task UpdateTask_InvalidUpdateUnknownParameters_Fail(string username, string conceptCode)
+        [InlineData(9, "HashM")]
+        [InlineData(4, "HashM")]
+        public async Task UpdateTask_InvalidUpdateUnknownParameters_Fail(int userid, string conceptCode)
         {
-            UserTaskRequest taskUpdate = new UserTaskRequest(username, conceptCode, new DateOnly(2027, 12, 15), "InProgress", "Low");
-            string url = $"/tasks?username={username}&conceptcode={conceptCode}";
+            UserTaskRequest taskUpdate = new UserTaskRequest(userid, conceptCode, new DateOnly(2027, 12, 15), "InProgress", "Low");
+            string url = $"/tasks?userid={userid}&conceptcode={conceptCode}";
 
             HttpResponseMessage updateResponse = await _client.PutAsJsonAsync(url, taskUpdate);
             Assert.Equal(HttpStatusCode.NotFound, updateResponse.StatusCode);
@@ -311,13 +306,6 @@ namespace Tsebo.Tests
 
         public async Task InitializeAsync()
         {
-            List<Users> users = [
-                new Users("mothofeela@testing.example", "Motho", "Feela", null),
-                new Users("umuntunje@testing.example", "Umuntu", "Nje", null),
-                new Users("janedoe@testing.com","Jane","Doe", null),
-                new Users("johndoe@testing.com","John","Doe", null)
-            ];
-
             List<Topics> topics = [
                 new Topics("06", "Collections", null, null),
                 new Topics("04", "Loops", null, null)
@@ -334,13 +322,13 @@ namespace Tsebo.Tests
             ];
 
             List<UserTasks> tasks = [
-                new UserTasks("mothofeela@testing.example", null, "HashM", null, new DateOnly(2026, 12, 15), "ToBeStarted", "High"),
-                new UserTasks("umuntunje@testing.example", null, "ARS", null, new DateOnly(2027, 01, 5), "InProgress", "Low"),
-                new UserTasks("janedoe@testing.com", null, "DWL", null, new DateOnly(2026, 12, 5), "Completed", "High"),
-                new UserTasks("janedoe@testing.com", null, "DLL", null, new DateOnly(2026, 12, 10), "InProgress", "Medium")
+                new UserTasks(3, null, "HashM", null, new DateOnly(2026, 12, 15), "ToBeStarted", "High"),
+                new UserTasks(4, null, "ARS", null, new DateOnly(2027, 01, 5), "InProgress", "Low"),
+                new UserTasks(2, null, "DWL", null, new DateOnly(2026, 12, 5), "Completed", "High"),
+                new UserTasks(2, null, "DLL", null, new DateOnly(2026, 12, 10), "InProgress", "Medium")
             ];
 
-            dbContext.Users.AddRange(users);
+            // dbContext.Users.AddRange(users);
             dbContext.Topics.AddRange(topics);
             dbContext.Concepts.AddRange(concepts);
             dbContext.UserTasks.AddRange(tasks);

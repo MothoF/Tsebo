@@ -17,17 +17,17 @@ namespace Tsebo.Controllers
             this.applicationRepository = applicationRepository;
         }
 
-        [HttpGet("{username}")]
-        public async Task<ActionResult<List<UserTaskResponse>>> GetAllTasks(string username)
+        [HttpGet("{userid}")]
+        public async Task<ActionResult<List<UserTaskResponse>>> GetAllTasks(int userid)
         {
-            var tasks = await applicationRepository.GetAllUserTasksAsync(username);
+            var tasks = await applicationRepository.GetAllUserTasksAsync(userid);
             return Ok(tasks);
         }
 
         [HttpGet]
-        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] string username, [FromQuery] string conceptcode)
+        public async Task<ActionResult<UserTaskResponse>> GetTask([FromQuery] int userid, [FromQuery] string conceptcode)
         {
-            var task = await applicationRepository.GetUserTaskAsync(username, conceptcode);
+            var task = await applicationRepository.GetUserTaskAsync(userid, conceptcode);
             return Ok(task);
         }
 
@@ -35,27 +35,27 @@ namespace Tsebo.Controllers
         public async Task<ActionResult<UserTaskResponse>> SaveNewTask(UserTaskRequest NewTask)
         {
             var createdTask = await applicationRepository.SaveUserTaskAsync(NewTask);
-            return CreatedAtAction("GetTask", new { username = createdTask.Username, conceptcode = NewTask.ConceptCode }, createdTask);
+            return CreatedAtAction("GetTask", new { userid = NewTask.UserId, conceptcode = NewTask.ConceptCode }, createdTask);
         }
 
-        [HttpDelete("{username}")]
-        public async Task<IActionResult> DeleteAllTasks(string username)
+        [HttpDelete("{userid}")]
+        public async Task<IActionResult> DeleteAllTasks(int userid)
         {
-            var result = await applicationRepository.DeleteAllUserTasksAsync(username);
+            await applicationRepository.DeleteAllUserTasksAsync(userid);
             return NoContent();
         }
 
         [HttpDelete]
-        public async Task<IActionResult> DeleteTask([FromQuery] string username, [FromQuery] string conceptcode)
+        public async Task<IActionResult> DeleteTask([FromQuery] int userid, [FromQuery] string conceptcode)
         {
-            var result = await applicationRepository.DeleteUserTaskAsync(username, conceptcode);
+            await applicationRepository.DeleteUserTaskAsync(userid, conceptcode);
             return NoContent();
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateTask([FromQuery] string username, [FromQuery] string conceptcode, UserTaskRequest taskUpdate)
+        public async Task<IActionResult> UpdateTask([FromQuery] int userid, [FromQuery] string conceptcode, UserTaskRequest taskUpdate)
         {
-            var result = await applicationRepository.UpdateUserTaskAsync(username, conceptcode, taskUpdate);
+            await applicationRepository.UpdateUserTaskAsync(userid, conceptcode, taskUpdate);
             return NoContent();
         }
     }
