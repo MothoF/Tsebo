@@ -14,20 +14,23 @@ using Tsebo.Repository;
 
 namespace Tsebo.Tests
 {
-    [Collection("ApplicationFactoryCollection")]
-    public class UserTasksApiTests : IClassFixture<AppDataFixture>, IAsyncLifetime
+    [Collection("ApplicationDataCollection")]
+    public class UserTasksApiTests : IAsyncLifetime
     {
         private readonly CustomWebApplicationFactory _factory;
         private readonly HttpClient _client;
         private readonly ApplicationDbContext dbContext;
         private readonly IServiceScope _scope;
 
-        public UserTasksApiTests(CustomWebApplicationFactory factory)
+        private readonly AppDataFixture fixture;
+
+        public UserTasksApiTests(AppDataFixture fixture)
         {
-            _factory = factory;
-            _client = _factory.CreateClient();
+            this.fixture = fixture;
+            _factory = this.fixture.factory;
             _scope = _factory.Services.CreateScope();
             dbContext = _scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            _client = _factory.CreateClient();
         }
 
         public async Task DisposeAsync()

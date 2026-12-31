@@ -9,20 +9,23 @@ using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Tsebo.DTOs;
 using Tsebo.Exceptions;
 
-[Collection("ApplicationFactoryCollection")]
-public class AppRepoTests : IClassFixture<AppDataFixture>, IAsyncLifetime
+[Collection("ApplicationDataCollection")]
+public class AppRepoTests : IAsyncLifetime
 {
     private readonly IApplicationRepositoryService repositoryService;
     private readonly CustomWebApplicationFactory factory;
     private readonly ApplicationDbContext dbContext;
     private readonly IServiceScope scope;
 
-    public AppRepoTests(CustomWebApplicationFactory factory)
+    private readonly AppDataFixture fixture;
+
+    public AppRepoTests(AppDataFixture fixture)
     {
-        this.factory = factory;
-        this.scope = this.factory.Services.CreateScope();
-        this.repositoryService = this.scope.ServiceProvider.GetRequiredService<IApplicationRepositoryService>();
-        this.dbContext = this.scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        this.fixture = fixture;
+        factory = this.fixture.factory;
+        scope = factory.Services.CreateScope();
+        dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        repositoryService = scope.ServiceProvider.GetRequiredService<IApplicationRepositoryService>();
     }
 
     [Fact]
@@ -181,16 +184,12 @@ public class AppRepoTests : IClassFixture<AppDataFixture>, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        // Users user1 = new Users("johndoe@testing.com", "John", "Doe", null);
-        // Users user2 = new Users("janedoe@testing.com", "Jane", "Doe", null);
-
+        dbContext.ChangeTracker.Clear();
         Topics topic = new Topics("06", "Collections", null, null);
         
         Concepts concept1 = new Concepts("ARS", "Arrays", "06", null, null);
         Concepts concept2 = new Concepts("HashM", "HashMaps", "06", null, null);
 
-        // dbContext.Users.Add(user1);
-        // dbContext.Users.Add(user2);
         dbContext.Topics.Add(topic);
         dbContext.Concepts.Add(concept1);
         dbContext.Concepts.Add(concept2);

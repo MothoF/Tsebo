@@ -8,13 +8,13 @@ namespace Tsebo.Tests
 {
     public class AppDataFixture : IAsyncLifetime
     {
-        private readonly CustomWebApplicationFactory factory;
+        public CustomWebApplicationFactory factory {get; }
         private readonly IServiceScope scope;
         private readonly ApplicationDbContext dbContext;
 
-        public AppDataFixture(CustomWebApplicationFactory factory)
+        public AppDataFixture()
         {
-            this.factory = factory;
+            this.factory = new CustomWebApplicationFactory();
             scope = this.factory.Services.CreateScope();
             dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         }
@@ -35,7 +35,7 @@ namespace Tsebo.Tests
 
         public async Task InitializeAsync()
         {
-
+            dbContext.ChangeTracker.Clear();
             List<Users> users = [
                 new Users("johndoe@testing.com","John","Doe", null), //4 - 1
                 new Users("janedoe@testing.com","Jane","Doe", null), //3 - 2
