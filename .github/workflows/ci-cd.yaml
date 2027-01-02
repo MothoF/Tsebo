@@ -60,5 +60,18 @@ jobs:
       - name: build project
         run: dotnet build Tsebo.slnx --configuration Release --no-restore
 
-      - name: Run automated tests
+      - name: run automated tests
         run: dotnet test Tsebo.slnx --configuration Release --no-build --no-restore
+
+      - name: generate deployable output
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: dotnet publish Tsebo.slnx --configuration Release --no-build --no-restore --output ./publish
+      
+      - name: upload delpoyable output as artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tsebo-API-Publish
+          path: ./publish
+          no-files-found: error
+          retention-days: 5
